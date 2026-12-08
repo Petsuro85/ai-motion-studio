@@ -1,0 +1,41 @@
+# テンプレート本体だけを管理する。受講者が作った作品フォルダなど、ここにないものはすべて対象外
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/THIRD_PARTY_LICENSES.md
+!/AGENTS.md
+!/CLAUDE.md
+!/PROMPT_TEMPLATE.md
+!/video_embed_guide.md
+!/package.json
+!/package-lock.json
+!/_project_template/
+!/_project_template_3d/
+!/common_assets/
+!/fonts/
+!/tools/
+!/docs/
+!/tests/
+!/scene.schema.json
+!/.claude/
+!/styles/
+!/examples/
+!/libs/
+!/kits/
+
+# 書き出した動画・途中のファイル（ひな形の説明用 README は残す）
+**/export/*
+!**/export/README.md
+**/review/frames/
+**/review/audio/
+*.wav
+
+# 道具の部品（npm install で入る）
+node_modules/
+
+# OS・アプリが勝手に作るファイル
+.DS_Store
+Thumbs.db
+desktop.ini
+.claude/settings.local.json

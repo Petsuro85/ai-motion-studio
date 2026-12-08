@@ -1,0 +1,16 @@
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #eee; font: 14px "Noto Sans JP", sans-serif; }
+  /* 作品はウィンドウいっぱいに、全体が見える大きさで表示する（大きさは fit() が決める） */
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  #cv { display: block; }
+  /* 確認用の操作部品。キャンバスの外（上に重ねた別の部品）なので MP4 には写らない。
+     マウスを動かすと現れ、再生中は2秒たつと消える。止めているときは出したまま */
+  #ui { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 28px 16px 12px;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.75)); transition: opacity 0.25s; }
+  #ui button { font: inherit; padding: 4px 14px; min-width: 7em; }
+  #ui input { flex: 1; }
+  #ui output { font-variant-numeric: tabular-nums; min-width: 9em; text-align: right; text-shadow: 0 1px 2px #000; }
+  #warn { color: #fc6; text-shadow: 0 1px 2px #000; }
+  #warn:empty { display: none; }
+  body.idle #ui { opacity: 0; pointer-events: none; }
+  body.idle { cursor: none; }
+  body.still #ui { display: none; }

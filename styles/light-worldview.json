@@ -1,0 +1,317 @@
+{
+  "category": "light-worldview",
+  "styles": [
+    {
+      "id": "liquid",
+      "name": "リキッド・デザイン",
+      "summary": "形がとろけて混ざりながら変わる",
+      "visual": "流体、有機曲面、連続する輪郭",
+      "presets": {
+        "palette": [
+          "#7D4BE0",
+          "#E865A4",
+          "#5ECDBF",
+          "#ECE8FB"
+        ],
+        "easing": "easeInOutSine、曲線を連続化",
+        "typography": "文字は形の変化が収まった後に読みやすく置く"
+      },
+      "suggested_motions": [
+        "melt",
+        "flow",
+        "stretch"
+      ],
+      "suggested_music": [
+        "ambient",
+        "house",
+        "future"
+      ]
+    },
+    {
+      "id": "glassmorphism",
+      "name": "グラスモーフィズム",
+      "summary": "透ける板が重なって光を映す",
+      "visual": "半透明、ぼかし、ガラスの層",
+      "presets": {
+        "palette": [
+          "#D6E9F4",
+          "#85C2DE",
+          "#A89BD4",
+          "#172C45"
+        ],
+        "easing": "easeInOutCubic、層の速度差は小さく",
+        "typography": "半透明の板内に高コントラストの文字"
+      },
+      "suggested_motions": [
+        "flow",
+        "float",
+        "depth"
+      ],
+      "suggested_music": [
+        "tech",
+        "ambient",
+        "corporate"
+      ]
+    },
+    {
+      "id": "aurora",
+      "name": "オーロラUI",
+      "summary": "やわらかな光の帯がゆっくり流れる",
+      "visual": "色のにじみ、光の帯、柔らかなグラデーション",
+      "presets": {
+        "palette": [
+          "#6BCBB8",
+          "#A58ADD",
+          "#EBAAC3",
+          "#1B2846"
+        ],
+        "easing": "easeInOutSine、緩い位相変化",
+        "typography": "明瞭な文字を光の薄い領域へ固定"
+      },
+      "suggested_motions": [
+        "flow",
+        "float",
+        "color-shift"
+      ],
+      "suggested_music": [
+        "ambient",
+        "cinematic",
+        "lofi"
+      ]
+    },
+    {
+      "id": "ethereal",
+      "name": "エセリアルアステティクス",
+      "summary": "淡い色と霞がふわりと漂う",
+      "visual": "淡色、霞、透明感、低密度",
+      "presets": {
+        "palette": [
+          "#E5D7EF",
+          "#CADCE7",
+          "#EFE5D3",
+          "#53617A"
+        ],
+        "easing": "easeInOutSine、長いフェード",
+        "typography": "淡い背景でも文字は十分暗く読める太さに"
+      },
+      "suggested_motions": [
+        "float",
+        "flow",
+        "melt"
+      ],
+      "suggested_music": [
+        "ambient",
+        "cinematic",
+        "acoustic"
+      ]
+    },
+    {
+      "id": "art-deco",
+      "name": "アール・デコ",
+      "summary": "左右にそろう飾りが華やかに広がる",
+      "visual": "幾何装飾、対称性、放射状構図",
+      "presets": {
+        "palette": [
+          "#D5B36A",
+          "#142D35",
+          "#F1E5CA",
+          "#171C22"
+        ],
+        "easing": "easeOutCubic、左右対称の展開",
+        "typography": "文字間を広めにし装飾線と揃える"
+      },
+      "suggested_motions": [
+        "draw",
+        "assemble",
+        "stretch"
+      ],
+      "suggested_music": [
+        "cinematic",
+        "funk",
+        "house"
+      ]
+    },
+    {
+      "id": "art-nouveau",
+      "name": "アール・ヌーヴォー",
+      "summary": "花やつるのような曲線が伸びていく",
+      "visual": "植物曲線、連続する装飾、自然色",
+      "presets": {
+        "palette": [
+          "#6C8060",
+          "#CFA76E",
+          "#A65B63",
+          "#EEE4CA"
+        ],
+        "easing": "easeInOutSine、パスに沿う連続成長",
+        "typography": "既存書体に曲線装飾を添え主文は崩さない"
+      },
+      "suggested_motions": [
+        "draw",
+        "flow",
+        "assemble"
+      ],
+      "suggested_music": [
+        "acoustic",
+        "cinematic",
+        "ambient"
+      ]
+    },
+    {
+      "id": "psychedelic",
+      "name": "サイケデリック・アート",
+      "summary": "色と模様がうねって不思議に変わる",
+      "visual": "強い色、幻想、うねり、反復",
+      "presets": {
+        "palette": [
+          "#EC427A",
+          "#F7C941",
+          "#6844BA",
+          "#49C6AF"
+        ],
+        "easing": "sin周期、速度変化を滑らかに",
+        "typography": "主文の周囲に安定した無地領域を残す"
+      },
+      "suggested_motions": [
+        "melt",
+        "rotate",
+        "color-shift"
+      ],
+      "suggested_music": [
+        "funk",
+        "future",
+        "ambient"
+      ]
+    },
+    {
+      "id": "acid-graphics",
+      "name": "アシッド・グラフィックス",
+      "summary": "文字がぐにゃりとねじれて飛び出す",
+      "visual": "歪む文字、刺激的図像、急拡大",
+      "presets": {
+        "palette": [
+          "#C8F542",
+          "#161616",
+          "#B67BEE",
+          "#F6F0DF"
+        ],
+        "easing": "easeOutExpo、変形後は読みやすい静止",
+        "typography": "文字の変形は導入だけ、完成形を保持"
+      },
+      "suggested_motions": [
+        "melt",
+        "stretch",
+        "step"
+      ],
+      "suggested_music": [
+        "future",
+        "trap",
+        "tech"
+      ]
+    },
+    {
+      "id": "glitch",
+      "name": "グリッチアート",
+      "summary": "色や画面がずれて途切れながら動く",
+      "visual": "信号の乱れ、走査線、断裂",
+      "presets": {
+        "palette": [
+          "#171B24",
+          "#28DBCF",
+          "#EF4B97",
+          "#E5EDF1"
+        ],
+        "easing": "steps、短い断裂と安定区間を交互に",
+        "typography": "ずれは短時間、主文の表示区間を長く取る"
+      },
+      "suggested_motions": [
+        "color-shift",
+        "step",
+        "disassemble"
+      ],
+      "suggested_music": [
+        "tech",
+        "trap",
+        "future"
+      ]
+    },
+    {
+      "id": "y2k",
+      "name": "Y2K",
+      "summary": "光る文字や物がきらりと回る",
+      "visual": "クローム、光沢、デジタル立体",
+      "presets": {
+        "palette": [
+          "#B6C8DD",
+          "#B7A0EA",
+          "#8FD9E9",
+          "#172536"
+        ],
+        "easing": "easeInOutCubic、反射と回転を連動",
+        "typography": "金属の質感は読みやすい大きな文字に限定"
+      },
+      "suggested_motions": [
+        "rotate",
+        "depth",
+        "stretch"
+      ],
+      "suggested_music": [
+        "future",
+        "pop",
+        "house"
+      ]
+    },
+    {
+      "id": "synthwave",
+      "name": "シンセウェイヴ",
+      "summary": "暗い空間を鮮やかな光が走る",
+      "visual": "ネオン、レトロ未来、奥行きグリッド",
+      "presets": {
+        "palette": [
+          "#171A3D",
+          "#EF4BCE",
+          "#39D5E5",
+          "#F49B66"
+        ],
+        "easing": "linear奥行き移動、光の発光はsin補間",
+        "typography": "暗い背景に明るい文字、発光は輪郭を隠さない"
+      },
+      "suggested_motions": [
+        "depth",
+        "flow",
+        "draw"
+      ],
+      "suggested_music": [
+        "future",
+        "tech",
+        "house"
+      ]
+    },
+    {
+      "id": "surrealism",
+      "name": "シュールレアリズム",
+      "summary": "物が姿を変えて不思議な世界を作る",
+      "visual": "意外な組合せ、不可能空間、縮尺の逆転",
+      "presets": {
+        "palette": [
+          "#84A9B5",
+          "#D6A676",
+          "#A87A9B",
+          "#E9E1CB"
+        ],
+        "easing": "easeInOutCubic、変身前後を連続化",
+        "typography": "主文は安定した位置で世界観の説明を補助"
+      },
+      "suggested_motions": [
+        "melt",
+        "depth",
+        "swap"
+      ],
+      "suggested_music": [
+        "cinematic",
+        "ambient",
+        "lofi"
+      ]
+    }
+  ]
+}

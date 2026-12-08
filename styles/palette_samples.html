@@ -1,0 +1,297 @@
+<!doctype html>
+<!-- tools/palette.mjs で自動生成。直接編集しない。元のデータは styles/palettes.json -->
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>配色見本</title>
+<style>
+:root{--bg:#f4f4f2;--fg:#1d1d1f;--muted:#666;--card:#fff;--line:#ddd}
+@media (prefers-color-scheme:dark){:root{--bg:#18181a;--fg:#ececec;--muted:#a0a0a0;--card:#232326;--line:#3a3a3e}}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 48px;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif}
+main{max-width:1280px;margin:0 auto}h1{font-size:24px;margin:0 0 4px}.lead{color:var(--muted);margin:0 0 24px}
+h2{font-size:18px;margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}.card.same{border:2px dashed var(--muted)}.card.same .info{color:var(--muted)}
+.preview{position:relative;aspect-ratio:16/9;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 14px}
+.preview strong{position:relative;font-size:22px;line-height:1.2}.preview small{position:relative}
+.shape{position:absolute}.main{width:46%;aspect-ratio:1;border-radius:50%;right:-6%;top:-14%}.sub{width:30%;height:22%;right:30%;top:16%}.point{width:7%;aspect-ratio:1;border-radius:50%;right:12%;bottom:18%}
+.info{padding:10px 14px 14px}.info h3{margin:0;font-size:16px}.info h3 span{font-weight:400;color:var(--muted);font-size:12px}.info h3 .tag{border:1px solid var(--line);border-radius:4px;padding:0 5px}.info p{margin:2px 0 6px;color:var(--muted);font-size:13px}
+.info em{display:inline-block;font-style:normal;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:0 8px;margin-bottom:6px}
+.info ul{list-style:none;margin:0;padding:0;font-size:12px}.info li{display:flex;align-items:center;gap:6px}.info li b{font-weight:500;width:52px}
+i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(128,128,128,.4)}
+.recent{list-style:none;padding:0;margin:0}.recent li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}.strip{display:inline-flex}.strip i{width:20px;height:20px;border-radius:0}
+</style></head><body><main>
+<h1>配色見本</h1>
+<p class="lead">背景の明るさ3種 × 主色の系統9種（無彩色を含む）。一部の組み合わせには、落ち着いた「くすみ」版もあります。気になる名前をAIに伝えると、その配色で作ります。</p>
+<section><h2>暗い背景</h2><div class="grid"><article class="card">
+<div class="preview" style="background:#1A1012;color:#F6EDE6">
+<span class="shape main" style="background:#E23A3A"></span><span class="shape sub" style="background:#6E1F2A"></span><span class="shape point" style="background:#F2C14E"></span>
+<strong>見出しの文字</strong><small>夜の朱</small>
+</div>
+<div class="info"><h3>夜の朱 <span>dark-red</span></h3><p>黒地に朱が燃える、緊張感のある配色</p><ul><li><i style="background:#1A1012"></i><b>背景</b><code>#1A1012</code></li><li><i style="background:#F6EDE6"></i><b>文字</b><code>#F6EDE6</code></li><li><i style="background:#E23A3A"></i><b>主色</b><code>#E23A3A</code></li><li><i style="background:#6E1F2A"></i><b>副色</b><code>#6E1F2A</code></li><li><i style="background:#F2C14E"></i><b>差し色</b><code>#F2C14E</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#1E1416;color:#EFE6E2">
+<span class="shape main" style="background:#9E5A5E"></span><span class="shape sub" style="background:#4A2C30"></span><span class="shape point" style="background:#C9A96E"></span>
+<strong>見出しの文字</strong><small>ボルドー</small>
+</div>
+<div class="info"><h3>ボルドー <span>dark-red-muted</span> <span class="tag">くすみ</span></h3><p>暗い地に赤ワイン色、品よく落ち着く</p><ul><li><i style="background:#1E1416"></i><b>背景</b><code>#1E1416</code></li><li><i style="background:#EFE6E2"></i><b>文字</b><code>#EFE6E2</code></li><li><i style="background:#9E5A5E"></i><b>主色</b><code>#9E5A5E</code></li><li><i style="background:#4A2C30"></i><b>副色</b><code>#4A2C30</code></li><li><i style="background:#C9A96E"></i><b>差し色</b><code>#C9A96E</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#14161C;color:#F3F0EA">
+<span class="shape main" style="background:#FF7A1A"></span><span class="shape sub" style="background:#3A4256"></span><span class="shape point" style="background:#F4D35E"></span>
+<strong>見出しの文字</strong><small>街灯</small>
+</div>
+<div class="info"><h3>街灯 <span>dark-orange</span></h3><p>紺鼠の夜に橙の灯りがともる</p><ul><li><i style="background:#14161C"></i><b>背景</b><code>#14161C</code></li><li><i style="background:#F3F0EA"></i><b>文字</b><code>#F3F0EA</code></li><li><i style="background:#FF7A1A"></i><b>主色</b><code>#FF7A1A</code></li><li><i style="background:#3A4256"></i><b>副色</b><code>#3A4256</code></li><li><i style="background:#F4D35E"></i><b>差し色</b><code>#F4D35E</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#121212;color:#FAFAF5">
+<span class="shape main" style="background:#FFD400"></span><span class="shape sub" style="background:#3D3D3D"></span><span class="shape point" style="background:#FF4D6D"></span>
+<strong>見出しの文字</strong><small>警告灯</small>
+</div>
+<div class="info"><h3>警告灯 <span>dark-yellow</span></h3><p>黒と黄色の強い対比で目を引く</p><ul><li><i style="background:#121212"></i><b>背景</b><code>#121212</code></li><li><i style="background:#FAFAF5"></i><b>文字</b><code>#FAFAF5</code></li><li><i style="background:#FFD400"></i><b>主色</b><code>#FFD400</code></li><li><i style="background:#3D3D3D"></i><b>副色</b><code>#3D3D3D</code></li><li><i style="background:#FF4D6D"></i><b>差し色</b><code>#FF4D6D</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#0E1A16;color:#EAF4EE">
+<span class="shape main" style="background:#2BD47D"></span><span class="shape sub" style="background:#1F4D3D"></span><span class="shape point" style="background:#E8F86B"></span>
+<strong>見出しの文字</strong><small>夜の温室</small>
+</div>
+<div class="info"><h3>夜の温室 <span>dark-green</span></h3><p>深い緑の闇に若葉色が光る</p><ul><li><i style="background:#0E1A16"></i><b>背景</b><code>#0E1A16</code></li><li><i style="background:#EAF4EE"></i><b>文字</b><code>#EAF4EE</code></li><li><i style="background:#2BD47D"></i><b>主色</b><code>#2BD47D</code></li><li><i style="background:#1F4D3D"></i><b>副色</b><code>#1F4D3D</code></li><li><i style="background:#E8F86B"></i><b>差し色</b><code>#E8F86B</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#141A16;color:#E8EDE6">
+<span class="shape main" style="background:#77A07D"></span><span class="shape sub" style="background:#34443A"></span><span class="shape point" style="background:#D8B98A"></span>
+<strong>見出しの文字</strong><small>苔</small>
+</div>
+<div class="info"><h3>苔 <span>dark-green-muted</span> <span class="tag">くすみ</span></h3><p>暗い地に苔の緑、静かで深い</p><ul><li><i style="background:#141A16"></i><b>背景</b><code>#141A16</code></li><li><i style="background:#E8EDE6"></i><b>文字</b><code>#E8EDE6</code></li><li><i style="background:#77A07D"></i><b>主色</b><code>#77A07D</code></li><li><i style="background:#34443A"></i><b>副色</b><code>#34443A</code></li><li><i style="background:#D8B98A"></i><b>差し色</b><code>#D8B98A</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#0B1620;color:#E8F7FA">
+<span class="shape main" style="background:#22D3EE"></span><span class="shape sub" style="background:#1E3A5F"></span><span class="shape point" style="background:#FF6B6B"></span>
+<strong>見出しの文字</strong><small>深海の信号</small>
+</div>
+<div class="info"><h3>深海の信号 <span>dark-cyan</span></h3><p>暗い海に青緑の光が走る</p><ul><li><i style="background:#0B1620"></i><b>背景</b><code>#0B1620</code></li><li><i style="background:#E8F7FA"></i><b>文字</b><code>#E8F7FA</code></li><li><i style="background:#22D3EE"></i><b>主色</b><code>#22D3EE</code></li><li><i style="background:#1E3A5F"></i><b>副色</b><code>#1E3A5F</code></li><li><i style="background:#FF6B6B"></i><b>差し色</b><code>#FF6B6B</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#0A1030;color:#EEF1FF">
+<span class="shape main" style="background:#3D6BFF"></span><span class="shape sub" style="background:#1C2A6B"></span><span class="shape point" style="background:#FFB547"></span>
+<strong>見出しの文字</strong><small>ミッドナイト</small>
+</div>
+<div class="info"><h3>ミッドナイト <span>dark-blue</span></h3><p>濃紺に澄んだ青、差し色に琥珀</p><ul><li><i style="background:#0A1030"></i><b>背景</b><code>#0A1030</code></li><li><i style="background:#EEF1FF"></i><b>文字</b><code>#EEF1FF</code></li><li><i style="background:#3D6BFF"></i><b>主色</b><code>#3D6BFF</code></li><li><i style="background:#1C2A6B"></i><b>副色</b><code>#1C2A6B</code></li><li><i style="background:#FFB547"></i><b>差し色</b><code>#FFB547</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#131820;color:#E6EAF0">
+<span class="shape main" style="background:#6F84A3"></span><span class="shape sub" style="background:#2E3A4E"></span><span class="shape point" style="background:#D9A78B"></span>
+<strong>見出しの文字</strong><small>スレート</small>
+</div>
+<div class="info"><h3>スレート <span>dark-blue-muted</span> <span class="tag">くすみ</span></h3><p>暗い地に石板の青、知的で静か</p><ul><li><i style="background:#131820"></i><b>背景</b><code>#131820</code></li><li><i style="background:#E6EAF0"></i><b>文字</b><code>#E6EAF0</code></li><li><i style="background:#6F84A3"></i><b>主色</b><code>#6F84A3</code></li><li><i style="background:#2E3A4E"></i><b>副色</b><code>#2E3A4E</code></li><li><i style="background:#D9A78B"></i><b>差し色</b><code>#D9A78B</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#160F24;color:#F1EAFB">
+<span class="shape main" style="background:#9B5CFF"></span><span class="shape sub" style="background:#3B2466"></span><span class="shape point" style="background:#43E6B0"></span>
+<strong>見出しの文字</strong><small>夜光</small>
+</div>
+<div class="info"><h3>夜光 <span>dark-purple</span></h3><p>紫の闇に、ミントの光が浮かぶ</p><ul><li><i style="background:#160F24"></i><b>背景</b><code>#160F24</code></li><li><i style="background:#F1EAFB"></i><b>文字</b><code>#F1EAFB</code></li><li><i style="background:#9B5CFF"></i><b>主色</b><code>#9B5CFF</code></li><li><i style="background:#3B2466"></i><b>副色</b><code>#3B2466</code></li><li><i style="background:#43E6B0"></i><b>差し色</b><code>#43E6B0</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#18141F;color:#ECE7F2">
+<span class="shape main" style="background:#8A7AA6"></span><span class="shape sub" style="background:#3A3049"></span><span class="shape point" style="background:#C9B48A"></span>
+<strong>見出しの文字</strong><small>茄子紺</small>
+</div>
+<div class="info"><h3>茄子紺 <span>dark-purple-muted</span> <span class="tag">くすみ</span></h3><p>暗い地に灰みの紫、しっとり大人っぽい</p><ul><li><i style="background:#18141F"></i><b>背景</b><code>#18141F</code></li><li><i style="background:#ECE7F2"></i><b>文字</b><code>#ECE7F2</code></li><li><i style="background:#8A7AA6"></i><b>主色</b><code>#8A7AA6</code></li><li><i style="background:#3A3049"></i><b>副色</b><code>#3A3049</code></li><li><i style="background:#C9B48A"></i><b>差し色</b><code>#C9B48A</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#1C0F1A;color:#FBEAF3">
+<span class="shape main" style="background:#FF4FA3"></span><span class="shape sub" style="background:#4A1F45"></span><span class="shape point" style="background:#7CE7F0"></span>
+<strong>見出しの文字</strong><small>ネオン街</small>
+</div>
+<div class="info"><h3>ネオン街 <span>dark-pink</span></h3><p>暗がりに桃色のネオンが灯る</p><ul><li><i style="background:#1C0F1A"></i><b>背景</b><code>#1C0F1A</code></li><li><i style="background:#FBEAF3"></i><b>文字</b><code>#FBEAF3</code></li><li><i style="background:#FF4FA3"></i><b>主色</b><code>#FF4FA3</code></li><li><i style="background:#4A1F45"></i><b>副色</b><code>#4A1F45</code></li><li><i style="background:#7CE7F0"></i><b>差し色</b><code>#7CE7F0</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#111111;color:#F5F5F5">
+<span class="shape main" style="background:#E8E8E8"></span><span class="shape sub" style="background:#4A4A4A"></span><span class="shape point" style="background:#FF3B30"></span>
+<strong>見出しの文字</strong><small>墨</small>
+</div>
+<div class="info"><h3>墨 <span>dark-neutral</span></h3><p>黒と白だけ、赤を一点だけ効かせる</p><ul><li><i style="background:#111111"></i><b>背景</b><code>#111111</code></li><li><i style="background:#F5F5F5"></i><b>文字</b><code>#F5F5F5</code></li><li><i style="background:#E8E8E8"></i><b>主色</b><code>#E8E8E8</code></li><li><i style="background:#4A4A4A"></i><b>副色</b><code>#4A4A4A</code></li><li><i style="background:#FF3B30"></i><b>差し色</b><code>#FF3B30</code></li></ul></div>
+</article></div></section>
+<section><h2>色の背景</h2><div class="grid"><article class="card">
+<div class="preview" style="background:#C62F2F;color:#FFF4EC">
+<span class="shape main" style="background:#FF8A80"></span><span class="shape sub" style="background:#7A1414"></span><span class="shape point" style="background:#FFD23F"></span>
+<strong>見出しの文字</strong><small>赤い幕</small>
+</div>
+<div class="info"><h3>赤い幕 <span>mid-red</span></h3><p>画面いっぱいの赤で力強く見せる</p><ul><li><i style="background:#C62F2F"></i><b>背景</b><code>#C62F2F</code></li><li><i style="background:#FFF4EC"></i><b>文字</b><code>#FFF4EC</code></li><li><i style="background:#FF8A80"></i><b>主色</b><code>#FF8A80</code></li><li><i style="background:#7A1414"></i><b>副色</b><code>#7A1414</code></li><li><i style="background:#FFD23F"></i><b>差し色</b><code>#FFD23F</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#E8742A;color:#1C1209">
+<span class="shape main" style="background:#FFC48A"></span><span class="shape sub" style="background:#8A3A0F"></span><span class="shape point" style="background:#1F5FBF"></span>
+<strong>見出しの文字</strong><small>夕焼け</small>
+</div>
+<div class="info"><h3>夕焼け <span>mid-orange</span></h3><p>橙の地に、黒い文字がくっきり</p><ul><li><i style="background:#E8742A"></i><b>背景</b><code>#E8742A</code></li><li><i style="background:#1C1209"></i><b>文字</b><code>#1C1209</code></li><li><i style="background:#FFC48A"></i><b>主色</b><code>#FFC48A</code></li><li><i style="background:#8A3A0F"></i><b>副色</b><code>#8A3A0F</code></li><li><i style="background:#1F5FBF"></i><b>差し色</b><code>#1F5FBF</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#B07454;color:#1F130D">
+<span class="shape main" style="background:#E3B9A0"></span><span class="shape sub" style="background:#7A4630"></span><span class="shape point" style="background:#2F4F5F"></span>
+<strong>見出しの文字</strong><small>素焼き</small>
+</div>
+<div class="info"><h3>素焼き <span>mid-orange-muted</span> <span class="tag">くすみ</span></h3><p>素焼きの土色の地に、淡い肌色</p><ul><li><i style="background:#B07454"></i><b>背景</b><code>#B07454</code></li><li><i style="background:#1F130D"></i><b>文字</b><code>#1F130D</code></li><li><i style="background:#E3B9A0"></i><b>主色</b><code>#E3B9A0</code></li><li><i style="background:#7A4630"></i><b>副色</b><code>#7A4630</code></li><li><i style="background:#2F4F5F"></i><b>差し色</b><code>#2F4F5F</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#F2C230;color:#1A1A1A">
+<span class="shape main" style="background:#FFF0A0"></span><span class="shape sub" style="background:#9C7A00"></span><span class="shape point" style="background:#E2412F"></span>
+<strong>見出しの文字</strong><small>レモン</small>
+</div>
+<div class="info"><h3>レモン <span>mid-yellow</span></h3><p>黄色一面に墨色で、明るく元気に</p><ul><li><i style="background:#F2C230"></i><b>背景</b><code>#F2C230</code></li><li><i style="background:#1A1A1A"></i><b>文字</b><code>#1A1A1A</code></li><li><i style="background:#FFF0A0"></i><b>主色</b><code>#FFF0A0</code></li><li><i style="background:#9C7A00"></i><b>副色</b><code>#9C7A00</code></li><li><i style="background:#E2412F"></i><b>差し色</b><code>#E2412F</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#23774A;color:#F4FFF8">
+<span class="shape main" style="background:#A8E6B8"></span><span class="shape sub" style="background:#145A32"></span><span class="shape point" style="background:#FFD166"></span>
+<strong>見出しの文字</strong><small>芝生</small>
+</div>
+<div class="info"><h3>芝生 <span>mid-green</span></h3><p>緑の地に淡い若葉、のびやか</p><ul><li><i style="background:#23774A"></i><b>背景</b><code>#23774A</code></li><li><i style="background:#F4FFF8"></i><b>文字</b><code>#F4FFF8</code></li><li><i style="background:#A8E6B8"></i><b>主色</b><code>#A8E6B8</code></li><li><i style="background:#145A32"></i><b>副色</b><code>#145A32</code></li><li><i style="background:#FFD166"></i><b>差し色</b><code>#FFD166</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#8FA58C;color:#1A2419">
+<span class="shape main" style="background:#D3DFCF"></span><span class="shape sub" style="background:#4E6650"></span><span class="shape point" style="background:#C46A4A"></span>
+<strong>見出しの文字</strong><small>セージ</small>
+</div>
+<div class="info"><h3>セージ <span>mid-green-muted</span> <span class="tag">くすみ</span></h3><p>灰みの緑の地に、やわらかな若草</p><ul><li><i style="background:#8FA58C"></i><b>背景</b><code>#8FA58C</code></li><li><i style="background:#1A2419"></i><b>文字</b><code>#1A2419</code></li><li><i style="background:#D3DFCF"></i><b>主色</b><code>#D3DFCF</code></li><li><i style="background:#4E6650"></i><b>副色</b><code>#4E6650</code></li><li><i style="background:#C46A4A"></i><b>差し色</b><code>#C46A4A</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#1FA3B5;color:#0B2A30">
+<span class="shape main" style="background:#B5F1F7"></span><span class="shape sub" style="background:#0E6573"></span><span class="shape point" style="background:#FF7F50"></span>
+<strong>見出しの文字</strong><small>プール</small>
+</div>
+<div class="info"><h3>プール <span>mid-cyan</span></h3><p>水色の地に、さわやかな珊瑚色</p><ul><li><i style="background:#1FA3B5"></i><b>背景</b><code>#1FA3B5</code></li><li><i style="background:#0B2A30"></i><b>文字</b><code>#0B2A30</code></li><li><i style="background:#B5F1F7"></i><b>主色</b><code>#B5F1F7</code></li><li><i style="background:#0E6573"></i><b>副色</b><code>#0E6573</code></li><li><i style="background:#FF7F50"></i><b>差し色</b><code>#FF7F50</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#6E9A9A;color:#0F2222">
+<span class="shape main" style="background:#C5DCDB"></span><span class="shape sub" style="background:#3D5F60"></span><span class="shape point" style="background:#E0A458"></span>
+<strong>見出しの文字</strong><small>青磁</small>
+</div>
+<div class="info"><h3>青磁 <span>mid-cyan-muted</span> <span class="tag">くすみ</span></h3><p>灰みの青緑の地に、からし色</p><ul><li><i style="background:#6E9A9A"></i><b>背景</b><code>#6E9A9A</code></li><li><i style="background:#0F2222"></i><b>文字</b><code>#0F2222</code></li><li><i style="background:#C5DCDB"></i><b>主色</b><code>#C5DCDB</code></li><li><i style="background:#3D5F60"></i><b>副色</b><code>#3D5F60</code></li><li><i style="background:#E0A458"></i><b>差し色</b><code>#E0A458</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#2F5BD3;color:#FFFFFF">
+<span class="shape main" style="background:#9DB8FF"></span><span class="shape sub" style="background:#142F80"></span><span class="shape point" style="background:#FFD23F"></span>
+<strong>見出しの文字</strong><small>コバルト</small>
+</div>
+<div class="info"><h3>コバルト <span>mid-blue</span></h3><p>鮮やかな青の地に白文字で誠実に</p><ul><li><i style="background:#2F5BD3"></i><b>背景</b><code>#2F5BD3</code></li><li><i style="background:#FFFFFF"></i><b>文字</b><code>#FFFFFF</code></li><li><i style="background:#9DB8FF"></i><b>主色</b><code>#9DB8FF</code></li><li><i style="background:#142F80"></i><b>副色</b><code>#142F80</code></li><li><i style="background:#FFD23F"></i><b>差し色</b><code>#FFD23F</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#6F86A6;color:#0F1626">
+<span class="shape main" style="background:#CBD6E6"></span><span class="shape sub" style="background:#3B4C66"></span><span class="shape point" style="background:#E8C468"></span>
+<strong>見出しの文字</strong><small>ブルーグレー</small>
+</div>
+<div class="info"><h3>ブルーグレー <span>mid-blue-muted</span> <span class="tag">くすみ</span></h3><p>灰みの青の地に、淡い黄色</p><ul><li><i style="background:#6F86A6"></i><b>背景</b><code>#6F86A6</code></li><li><i style="background:#0F1626"></i><b>文字</b><code>#0F1626</code></li><li><i style="background:#CBD6E6"></i><b>主色</b><code>#CBD6E6</code></li><li><i style="background:#3B4C66"></i><b>副色</b><code>#3B4C66</code></li><li><i style="background:#E8C468"></i><b>差し色</b><code>#E8C468</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#6A3FB5;color:#FFFFFF">
+<span class="shape main" style="background:#C9B2FF"></span><span class="shape sub" style="background:#33186B"></span><span class="shape point" style="background:#7FF0C8"></span>
+<strong>見出しの文字</strong><small>すみれ</small>
+</div>
+<div class="info"><h3>すみれ <span>mid-purple</span></h3><p>紫の地に、淡い藤色と白</p><ul><li><i style="background:#6A3FB5"></i><b>背景</b><code>#6A3FB5</code></li><li><i style="background:#FFFFFF"></i><b>文字</b><code>#FFFFFF</code></li><li><i style="background:#C9B2FF"></i><b>主色</b><code>#C9B2FF</code></li><li><i style="background:#33186B"></i><b>副色</b><code>#33186B</code></li><li><i style="background:#7FF0C8"></i><b>差し色</b><code>#7FF0C8</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#E5508E;color:#2A0A1A">
+<span class="shape main" style="background:#FFC2DA"></span><span class="shape sub" style="background:#8E1F55"></span><span class="shape point" style="background:#2EC4B6"></span>
+<strong>見出しの文字</strong><small>ローズ</small>
+</div>
+<div class="info"><h3>ローズ <span>mid-pink</span></h3><p>桃色の地に、深い紅と青緑</p><ul><li><i style="background:#E5508E"></i><b>背景</b><code>#E5508E</code></li><li><i style="background:#2A0A1A"></i><b>文字</b><code>#2A0A1A</code></li><li><i style="background:#FFC2DA"></i><b>主色</b><code>#FFC2DA</code></li><li><i style="background:#8E1F55"></i><b>副色</b><code>#8E1F55</code></li><li><i style="background:#2EC4B6"></i><b>差し色</b><code>#2EC4B6</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#B97C8E;color:#24121A">
+<span class="shape main" style="background:#E9C9D2"></span><span class="shape sub" style="background:#7A4A5A"></span><span class="shape point" style="background:#3F6F62"></span>
+<strong>見出しの文字</strong><small>くすみローズ</small>
+</div>
+<div class="info"><h3>くすみローズ <span>mid-pink-muted</span> <span class="tag">くすみ</span></h3><p>灰みの桃色の地に、深い緑</p><ul><li><i style="background:#B97C8E"></i><b>背景</b><code>#B97C8E</code></li><li><i style="background:#24121A"></i><b>文字</b><code>#24121A</code></li><li><i style="background:#E9C9D2"></i><b>主色</b><code>#E9C9D2</code></li><li><i style="background:#7A4A5A"></i><b>副色</b><code>#7A4A5A</code></li><li><i style="background:#3F6F62"></i><b>差し色</b><code>#3F6F62</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#8C8C8C;color:#111111">
+<span class="shape main" style="background:#E6E6E6"></span><span class="shape sub" style="background:#3C3C3C"></span><span class="shape point" style="background:#FFD400"></span>
+<strong>見出しの文字</strong><small>コンクリート</small>
+</div>
+<div class="info"><h3>コンクリート <span>mid-neutral</span></h3><p>灰色の地に白黒、差し色に黄色</p><ul><li><i style="background:#8C8C8C"></i><b>背景</b><code>#8C8C8C</code></li><li><i style="background:#111111"></i><b>文字</b><code>#111111</code></li><li><i style="background:#E6E6E6"></i><b>主色</b><code>#E6E6E6</code></li><li><i style="background:#3C3C3C"></i><b>副色</b><code>#3C3C3C</code></li><li><i style="background:#FFD400"></i><b>差し色</b><code>#FFD400</code></li></ul></div>
+</article></div></section>
+<section><h2>明るい背景</h2><div class="grid"><article class="card">
+<div class="preview" style="background:#FFF1F0;color:#2B1414">
+<span class="shape main" style="background:#E5383B"></span><span class="shape sub" style="background:#F5B5B0"></span><span class="shape point" style="background:#1D3557"></span>
+<strong>見出しの文字</strong><small>紅白</small>
+</div>
+<div class="info"><h3>紅白 <span>light-red</span></h3><p>白に近い地に、はっきりした赤</p><ul><li><i style="background:#FFF1F0"></i><b>背景</b><code>#FFF1F0</code></li><li><i style="background:#2B1414"></i><b>文字</b><code>#2B1414</code></li><li><i style="background:#E5383B"></i><b>主色</b><code>#E5383B</code></li><li><i style="background:#F5B5B0"></i><b>副色</b><code>#F5B5B0</code></li><li><i style="background:#1D3557"></i><b>差し色</b><code>#1D3557</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#F7F7F7;color:#1F1F1F">
+<span class="shape main" style="background:#FF6A13"></span><span class="shape sub" style="background:#BDBDBD"></span><span class="shape point" style="background:#2B59C3"></span>
+<strong>見出しの文字</strong><small>ラボ</small>
+</div>
+<div class="info"><h3>ラボ <span>light-orange</span></h3><p>灰白の地に、橙を一点だけ効かせる</p><ul><li><i style="background:#F7F7F7"></i><b>背景</b><code>#F7F7F7</code></li><li><i style="background:#1F1F1F"></i><b>文字</b><code>#1F1F1F</code></li><li><i style="background:#FF6A13"></i><b>主色</b><code>#FF6A13</code></li><li><i style="background:#BDBDBD"></i><b>副色</b><code>#BDBDBD</code></li><li><i style="background:#2B59C3"></i><b>差し色</b><code>#2B59C3</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#FFFBE0;color:#222222">
+<span class="shape main" style="background:#F2C200"></span><span class="shape sub" style="background:#E8DFA8"></span><span class="shape point" style="background:#3A86FF"></span>
+<strong>見出しの文字</strong><small>ひだまり</small>
+</div>
+<div class="info"><h3>ひだまり <span>light-yellow</span></h3><p>淡い黄色の地に、濃い黄色の形</p><ul><li><i style="background:#FFFBE0"></i><b>背景</b><code>#FFFBE0</code></li><li><i style="background:#222222"></i><b>文字</b><code>#222222</code></li><li><i style="background:#F2C200"></i><b>主色</b><code>#F2C200</code></li><li><i style="background:#E8DFA8"></i><b>副色</b><code>#E8DFA8</code></li><li><i style="background:#3A86FF"></i><b>差し色</b><code>#3A86FF</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#EEF7EE;color:#183A26">
+<span class="shape main" style="background:#2FA35B"></span><span class="shape sub" style="background:#A9D8B8"></span><span class="shape point" style="background:#FF8C42"></span>
+<strong>見出しの文字</strong><small>若葉</small>
+</div>
+<div class="info"><h3>若葉 <span>light-green</span></h3><p>淡い緑の地に、みずみずしい緑</p><ul><li><i style="background:#EEF7EE"></i><b>背景</b><code>#EEF7EE</code></li><li><i style="background:#183A26"></i><b>文字</b><code>#183A26</code></li><li><i style="background:#2FA35B"></i><b>主色</b><code>#2FA35B</code></li><li><i style="background:#A9D8B8"></i><b>副色</b><code>#A9D8B8</code></li><li><i style="background:#FF8C42"></i><b>差し色</b><code>#FF8C42</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#EEF1EC;color:#1F2A22">
+<span class="shape main" style="background:#779F82"></span><span class="shape sub" style="background:#C9D6CB"></span><span class="shape point" style="background:#C77D5B"></span>
+<strong>見出しの文字</strong><small>ミント灰</small>
+</div>
+<div class="info"><h3>ミント灰 <span>light-green-muted</span> <span class="tag">くすみ</span></h3><p>灰白の地に、灰みの緑</p><ul><li><i style="background:#EEF1EC"></i><b>背景</b><code>#EEF1EC</code></li><li><i style="background:#1F2A22"></i><b>文字</b><code>#1F2A22</code></li><li><i style="background:#779F82"></i><b>主色</b><code>#779F82</code></li><li><i style="background:#C9D6CB"></i><b>副色</b><code>#C9D6CB</code></li><li><i style="background:#C77D5B"></i><b>差し色</b><code>#C77D5B</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#EAFBFD;color:#0D3640">
+<span class="shape main" style="background:#00A9C1"></span><span class="shape sub" style="background:#9EE3EC"></span><span class="shape point" style="background:#FF5A5F"></span>
+<strong>見出しの文字</strong><small>ミント水</small>
+</div>
+<div class="info"><h3>ミント水 <span>light-cyan</span></h3><p>白い水色の地に、澄んだ青緑</p><ul><li><i style="background:#EAFBFD"></i><b>背景</b><code>#EAFBFD</code></li><li><i style="background:#0D3640"></i><b>文字</b><code>#0D3640</code></li><li><i style="background:#00A9C1"></i><b>主色</b><code>#00A9C1</code></li><li><i style="background:#9EE3EC"></i><b>副色</b><code>#9EE3EC</code></li><li><i style="background:#FF5A5F"></i><b>差し色</b><code>#FF5A5F</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#F2F6FF;color:#0F1E45">
+<span class="shape main" style="background:#2D63E2"></span><span class="shape sub" style="background:#AFC6F7"></span><span class="shape point" style="background:#FF9F1C"></span>
+<strong>見出しの文字</strong><small>青写真</small>
+</div>
+<div class="info"><h3>青写真 <span>light-blue</span></h3><p>白い青の地に、くっきりした青</p><ul><li><i style="background:#F2F6FF"></i><b>背景</b><code>#F2F6FF</code></li><li><i style="background:#0F1E45"></i><b>文字</b><code>#0F1E45</code></li><li><i style="background:#2D63E2"></i><b>主色</b><code>#2D63E2</code></li><li><i style="background:#AFC6F7"></i><b>副色</b><code>#AFC6F7</code></li><li><i style="background:#FF9F1C"></i><b>差し色</b><code>#FF9F1C</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#EDF0F4;color:#1C2533">
+<span class="shape main" style="background:#7489A6"></span><span class="shape sub" style="background:#C7D1DE"></span><span class="shape point" style="background:#D9935B"></span>
+<strong>見出しの文字</strong><small>霧</small>
+</div>
+<div class="info"><h3>霧 <span>light-blue-muted</span> <span class="tag">くすみ</span></h3><p>霧のような灰白に、灰みの青</p><ul><li><i style="background:#EDF0F4"></i><b>背景</b><code>#EDF0F4</code></li><li><i style="background:#1C2533"></i><b>文字</b><code>#1C2533</code></li><li><i style="background:#7489A6"></i><b>主色</b><code>#7489A6</code></li><li><i style="background:#C7D1DE"></i><b>副色</b><code>#C7D1DE</code></li><li><i style="background:#D9935B"></i><b>差し色</b><code>#D9935B</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#F5F0FF;color:#24123F">
+<span class="shape main" style="background:#7B3FE4"></span><span class="shape sub" style="background:#CDB8F5"></span><span class="shape point" style="background:#F2B705"></span>
+<strong>見出しの文字</strong><small>ラベンダー</small>
+</div>
+<div class="info"><h3>ラベンダー <span>light-purple</span></h3><p>淡い藤色の地に、深い紫</p><ul><li><i style="background:#F5F0FF"></i><b>背景</b><code>#F5F0FF</code></li><li><i style="background:#24123F"></i><b>文字</b><code>#24123F</code></li><li><i style="background:#7B3FE4"></i><b>主色</b><code>#7B3FE4</code></li><li><i style="background:#CDB8F5"></i><b>副色</b><code>#CDB8F5</code></li><li><i style="background:#F2B705"></i><b>差し色</b><code>#F2B705</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#F1EEF4;color:#2A2333">
+<span class="shape main" style="background:#8E7FA6"></span><span class="shape sub" style="background:#D3CBDE"></span><span class="shape point" style="background:#B7A05A"></span>
+<strong>見出しの文字</strong><small>藤灰</small>
+</div>
+<div class="info"><h3>藤灰 <span>light-purple-muted</span> <span class="tag">くすみ</span></h3><p>灰白の地に、灰みの藤色</p><ul><li><i style="background:#F1EEF4"></i><b>背景</b><code>#F1EEF4</code></li><li><i style="background:#2A2333"></i><b>文字</b><code>#2A2333</code></li><li><i style="background:#8E7FA6"></i><b>主色</b><code>#8E7FA6</code></li><li><i style="background:#D3CBDE"></i><b>副色</b><code>#D3CBDE</code></li><li><i style="background:#B7A05A"></i><b>差し色</b><code>#B7A05A</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#FFF0F6;color:#3A1028">
+<span class="shape main" style="background:#F0468E"></span><span class="shape sub" style="background:#F9B9D3"></span><span class="shape point" style="background:#2A9D8F"></span>
+<strong>見出しの文字</strong><small>さくら</small>
+</div>
+<div class="info"><h3>さくら <span>light-pink</span></h3><p>桜色の地に、華やかな桃色</p><ul><li><i style="background:#FFF0F6"></i><b>背景</b><code>#FFF0F6</code></li><li><i style="background:#3A1028"></i><b>文字</b><code>#3A1028</code></li><li><i style="background:#F0468E"></i><b>主色</b><code>#F0468E</code></li><li><i style="background:#F9B9D3"></i><b>副色</b><code>#F9B9D3</code></li><li><i style="background:#2A9D8F"></i><b>差し色</b><code>#2A9D8F</code></li></ul></div>
+</article>
+<article class="card">
+<div class="preview" style="background:#FFFFFF;color:#111111">
+<span class="shape main" style="background:#1A1A1A"></span><span class="shape sub" style="background:#CFCFCF"></span><span class="shape point" style="background:#2962FF"></span>
+<strong>見出しの文字</strong><small>白黒</small>
+</div>
+<div class="info"><h3>白黒 <span>light-neutral</span></h3><p>白地に黒い形、青を一点だけ</p><ul><li><i style="background:#FFFFFF"></i><b>背景</b><code>#FFFFFF</code></li><li><i style="background:#111111"></i><b>文字</b><code>#111111</code></li><li><i style="background:#1A1A1A"></i><b>主色</b><code>#1A1A1A</code></li><li><i style="background:#CFCFCF"></i><b>副色</b><code>#CFCFCF</code></li><li><i style="background:#2962FF"></i><b>差し色</b><code>#2962FF</code></li></ul></div>
+</article></div></section>
+</main></body></html>

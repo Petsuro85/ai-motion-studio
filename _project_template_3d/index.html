@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>motion 3d</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* @kit:player_style:begin */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #eee; font: 14px "Noto Sans JP", sans-serif; }
+  /* 作品はウィンドウいっぱいに、全体が見える大きさで表示する（大きさは fit() が決める） */
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  #cv { display: block; }
+  /* 確認用の操作部品。キャンバスの外（上に重ねた別の部品）なので MP4 には写らない。
+     マウスを動かすと現れ、再生中は2秒たつと消える。止めているときは出したまま */
+  #ui { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 28px 16px 12px;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.75)); transition: opacity 0.25s; }
+  #ui button { font: inherit; padding: 4px 14px; min-width: 7em; }
+  #ui input { flex: 1; }
+  #ui output { font-variant-numeric: tabular-nums; min-width: 9em; text-align: right; text-shadow: 0 1px 2px #000; }
+  #warn { color: #fc6; text-shadow: 0 1px 2px #000; }
+  #warn:empty { display: none; }
+  body.idle #ui { opacity: 0; pointer-events: none; }
+  body.idle { cursor: none; }
+  body.still #ui { display: none; }
+/* @kit:player_style:end */
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv"></canvas></div>
+<!-- @kit:player_ui:begin -->
+<div id="ui">
+  <button id="play" disabled>読み込み中…</button>
+  <input id="seek" type="range" min="0" value="0">
+  <output id="time"></output>
+  <span id="warn"></span>
+</div>
+<!-- @kit:player_ui:end -->
+<script src="scene_data.js"></script>
+<script src="sound_kit.js"></script>
+<script src="motion_kit.js"></script>
+<script src="assets/three_bundle.js"></script>
+<script>
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+
+// ===================== ここから下を作品ごとに書く =====================
+// 3D の作り方・よくある失敗は ../docs/threejs.md。見本の立方体（buildWorld・updateWorld の中身）は消して使う
+
+const scene = window.SCENE;
+const W = scene.width, H = scene.height, FPS = scene.fps, DURATION = scene.duration;
+const FONTS = scene.fonts;
+const TEXT = Object.values(scene.text).join("") + "0123456789.";
+const IMAGES = scene.images;
+const TX = scene.text, C = scene.colors;
+const TL = scene.timeline || {};   // 場面の区切りなどの秒（scene.json の timeline）
+const T3 = window.THREE;           // assets/three_bundle.js（r170 ＋ ブルームなどの部品）
+
+// 音：scene.json の audio（曲と効果音のきっかけ）から作る。書き方は ../docs/sound.md
+// 曲の拍に映像を合わせるときは MUSIC[0].beatPhase(t)・MUSIC[0].kicks() などを使う（曲がなければ空の一覧）
+const MUSIC = SoundKit.plans(scene.audio);
+const sounds = {};   // 用意した音のファイル（scene.audio.files に書いた名前）
+
+// ---------- 小さな道具 ----------
+// 動きの部品：イージング・ばね・キーフレーム・場面・乱数など（../docs/motion.md）。clamp・lerp・イージングを作品の中で書き直さない
+const { clamp, lerp, seg, ease, spring, interp, win, stagger, hit, cycle, scenes, transition, mixColor, rand, noise, wiggle } = MotionKit;
+const col = (k, s = 1) => new T3.Color(C[k]).multiplyScalar(s);    // scene.json の色（線形の値）。s を1より大きくするとブルームで光る
+
+// ---------- 3D の土台（load() で作る） ----------
+// R：WebGL の描き手、glc：JavaScript の中だけのキャンバス（#cv に写す）、S3：シーン、cam：カメラ、FX：ブルームと仕上げ
+let R, glc, S3, cam;
+const FX = {};
+// 画作りの調整値（作品に合わせて変える）
+// overlay：true にすると 3D の背景を透明にし、先に #cv へ描いた実写や 2D の上に重ねられる（docs/threejs.md の「実写に重ねる」）
+const LOOK = { bloom: 0.9, threshold: 1.0, exposure: 1.0, vignette: 0.55, overlay: false };
+
+// ---------- 光のにじみ（ブルーム）と仕上げ ----------
+// 明るい所（色の強さが threshold を超えた所）を取り出し、4段階の大きさでぼかして重ね、
+// 最後に1回だけトーンマップ（明るすぎる色をなめらかに収める）と sRGB への変換をする。時刻に頼らないので同じ t は同じコマ
+const FX_VS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`;
+const BRIGHT_FS = `uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uTh; varying vec2 vUv;
+void main(){ vec3 c=(texture2D(tSrc,vUv+uTexel*vec2(-0.5,-0.5)).rgb+texture2D(tSrc,vUv+uTexel*vec2(0.5,-0.5)).rgb+texture2D(tSrc,vUv+uTexel*vec2(-0.5,0.5)).rgb+texture2D(tSrc,vUv+uTexel*vec2(0.5,0.5)).rgb)*0.25;
+  float l=max(c.r,max(c.g,c.b)); float s=clamp(l-uTh,0.0,6.0); gl_FragColor=vec4(c*(s/(l+1e-4)),1.0); }`;
+const BLUR_FS = `uniform sampler2D tSrc; uniform vec2 uDir; varying vec2 vUv;
+void main(){ vec3 c=texture2D(tSrc,vUv).rgb*0.2270270270;
+  c+=(texture2D(tSrc,vUv+uDir*1.3846153846).rgb+texture2D(tSrc,vUv-uDir*1.3846153846).rgb)*0.3162162162;
+  c+=(texture2D(tSrc,vUv+uDir*3.2307692308).rgb+texture2D(tSrc,vUv-uDir*3.2307692308).rgb)*0.0702702703;
+  gl_FragColor=vec4(c,1.0); }`;
+// 合成：ブルームを足す → 露出 → トーンマップ（Khronos PBR Neutral）→ 周辺を暗く → sRGB → 閃光（sRGB に変換した後で混ぜる）
+// uWarp：画面の位置 → 描いた絵の位置（ふだんは何もしない。実写のカメラに合わせて絵をずらすときに使う）
+// uOverlay：1 のとき透明を保つ（色は「透明度を掛けた色」で受け取り、最後に透明度を掛け直して返す）
+const COMP_FS = `uniform sampler2D tScene,tB0,tB1,tB2,tB3; uniform float uBloom,uExp,uVig,uFlash,uOverlay; uniform vec3 uFlashC; uniform mat3 uWarp; varying vec2 vUv;
+vec3 neutral(vec3 color){ const float sc=0.76; const float de=0.15;
+  float x=min(color.r,min(color.g,color.b)); float off=x<0.08?x-6.25*x*x:0.04; color-=off;
+  float peak=max(color.r,max(color.g,color.b)); if(peak<sc) return color;
+  const float d=1.0-sc; float np=1.0-d*d/(peak+d-sc); color*=np/peak;
+  float g=1.0-1.0/(de*(peak-np)+1.0); return mix(color,vec3(np),g); }
+vec3 srgb(vec3 c){ c=clamp(c,0.0,1.0); return mix(c*12.92,1.055*pow(c,vec3(1.0/2.4))-0.055,step(0.0031308,c)); }
+void main(){
+  vec3 w=uWarp*vec3(vUv,1.0); vec2 uv=w.xy/w.z;
+  if(uOverlay>0.5&&(uv.x<0.0||uv.x>1.0||uv.y<0.0||uv.y>1.0)){ gl_FragColor=vec4(0.0); return; }
+  vec4 s=texture2D(tScene,uv); vec3 c=s.rgb;
+  vec3 b=texture2D(tB0,uv).rgb*0.55+texture2D(tB1,uv).rgb*0.75+texture2D(tB2,uv).rgb*0.9+texture2D(tB3,uv).rgb*1.0;
+  c+=b*uBloom;
+  float a=1.0;
+  if(uOverlay>0.5){ a=clamp(max(s.a,max(b.r,max(b.g,b.b))*uBloom),0.0,1.0); if(a<0.002){ gl_FragColor=vec4(0.0); return; } c/=a; }
+  c*=uExp;
+  c=neutral(c);
+  vec2 q=vUv-0.5; c*=1.0-dot(q,q)*uVig*(1.0-uOverlay);   // 重ねるときは周辺を暗くしない（実写と一緒に 2D で暗くする）
+  c=srgb(c);
+  c=mix(c,uFlashC,uFlash); a=mix(a,1.0,uFlash);
+  gl_FragColor=vec4(c*a,a);
+}`;
+// rw・rh：シーンを描く大きさ（ふだんは画面と同じ。実写に重ねるときは、カメラの補いで端が欠けないよう広く描くことがある）
+function buildPost(rw = W, rh = H) {
+  const rt = (w, h, ms) => new T3.WebGLRenderTarget(w, h, { type: T3.HalfFloatType, samples: ms || 0, depthBuffer: !!ms });
+  FX.main = rt(rw, rh, 4);   // シーンを描く先（4倍のアンチエイリアス＝縁のギザギザ消し）
+  FX.levels = [];
+  let w = Math.round(rw / 2), h = Math.round(rh / 2);
+  for (let i = 0; i < 4; i++) { FX.levels.push({ a: rt(w, h), b: rt(w, h), w, h }); w = Math.round(w / 2); h = Math.round(h / 2); }
+  const sm = (fs, u) => new T3.ShaderMaterial({ vertexShader: FX_VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
+  FX.bright = sm(BRIGHT_FS, { tSrc: { value: null }, uTexel: { value: new T3.Vector2(1 / rw, 1 / rh) }, uTh: { value: LOOK.threshold } });
+  FX.blur = sm(BLUR_FS, { tSrc: { value: null }, uDir: { value: new T3.Vector2() } });
+  FX.comp = sm(COMP_FS, {
+    tScene: { value: FX.main.texture }, tB0: { value: FX.levels[0].b.texture }, tB1: { value: FX.levels[1].b.texture }, tB2: { value: FX.levels[2].b.texture }, tB3: { value: FX.levels[3].b.texture },
+    uBloom: { value: LOOK.bloom }, uExp: { value: LOOK.exposure }, uVig: { value: LOOK.vignette }, uFlash: { value: 0 }, uFlashC: { value: new T3.Vector3(1, 1, 1) },
+    uOverlay: { value: LOOK.overlay ? 1 : 0 }, uWarp: { value: new T3.Matrix3() },
+  });
+  FX.scene = new T3.Scene(); FX.cam = new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  FX.quad = new T3.Mesh(new T3.PlaneGeometry(2, 2), FX.comp); FX.quad.frustumCulled = false; FX.scene.add(FX.quad);
+}
+function pass(mat, target) { FX.quad.material = mat; R.setRenderTarget(target); R.render(FX.scene, FX.cam); }
+// flash：0〜1 で画面を白く（uFlashC の色に）する。target：最後の書き込み先（null＝glc。色ずれなどを後から重ねるときはレンダーターゲット。docs/threejs.md の「仕上げを足す」）
+function post(flash = 0, target = null) {
+  FX.bright.uniforms.tSrc.value = FX.main.texture; pass(FX.bright, FX.levels[0].b);
+  FX.levels.forEach((L, i) => {
+    const src = i === 0 ? FX.levels[0].b : FX.levels[i - 1].b, sw = i === 0 ? L.w : FX.levels[i - 1].w;
+    FX.blur.uniforms.tSrc.value = src.texture; FX.blur.uniforms.uDir.value.set(1.2 / sw, 0); pass(FX.blur, L.a);
+    FX.blur.uniforms.tSrc.value = L.a.texture; FX.blur.uniforms.uDir.value.set(0, 1.2 / L.h); pass(FX.blur, L.b);
+  });
+  FX.comp.uniforms.uFlash.value = flash;
+  pass(FX.comp, target);
+}
+
+// ---------- 見本の世界（消して使う） ----------
+let cube, edges, ring;
+function buildWorld() {
+  S3.add(new T3.HemisphereLight(col("main"), col("background"), 0.6));
+  const key = new T3.DirectionalLight(0xffffff, 1.6); key.position.set(4, 6, 5); S3.add(key);
+  cube = new T3.Mesh(new T3.RoundedBoxGeometry(2, 2, 2, 6, 0.18), new T3.MeshPhysicalMaterial({ color: col("main"), metalness: 0.6, roughness: 0.22, clearcoat: 1 }));
+  // 光る縁：色の強さを1より大きくし toneMapped: false にするとブルームに乗る
+  edges = new T3.LineSegments(new T3.EdgesGeometry(new T3.BoxGeometry(2.08, 2.08, 2.08)), new T3.LineBasicMaterial({ color: col("point", 4), toneMapped: false }));
+  cube.add(edges); S3.add(cube);
+  // 周りを回る粒：位置は番号 i から決める（Math.random() を使わない）
+  const N = 400, geo = new T3.BufferGeometry(), pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { const a = rand(i) * Math.PI * 2, r = 3.2 + rand(i, 1) * 1.2, y = (rand(i, 2) - 0.5) * 0.8; pos.set([Math.cos(a) * r, y, Math.sin(a) * r], i * 3); }
+  geo.setAttribute("position", new T3.BufferAttribute(pos, 3));
+  ring = new T3.Points(geo, new T3.PointsMaterial({ color: col("foreground", 1.6), size: 0.05, toneMapped: false }));
+  S3.add(ring);
+}
+// t 秒の世界の状態を決める（位置・回転・色はすべて t から。前のコマに足さない）
+function updateWorld(t) {
+  const u = t / DURATION, s = TL.scenes || [0, DURATION];
+  const intro = ease.inOutCubic(seg(t, s[0], s[1] ?? DURATION));
+  cube.rotation.set(0.5 + u * Math.PI, u * Math.PI * 2, 0);
+  cube.scale.setScalar(lerp(0.6, 1, intro));
+  ring.rotation.y = -u * Math.PI;
+  const a = u * Math.PI * 0.5;
+  cam.position.set(Math.sin(a) * 9, lerp(5, 2.5, intro), Math.cos(a) * 9); cam.lookAt(0, 0, 0);
+  return { flash: 0 };
+}
+
+// 書体・画像のあとに1回だけ呼ばれる、時間のかかる下ごしらえ（音の読み込み・3D の組み立て）
+// progress("3D を準備中…") で再生ボタンに進み具合を出せる
+async function load(progress) {
+  for (const n of scene.audio?.files || []) { progress(`音を読み込み中… ${n}`); sounds[n] = await loadSound(n); }
+  progress("3D を準備中…");
+  glc = document.createElement("canvas"); glc.width = W; glc.height = H;
+  R = new T3.WebGLRenderer({ canvas: glc, antialias: false, alpha: LOOK.overlay, preserveDrawingBuffer: true });
+  R.setPixelRatio(1); R.setSize(W, H, false);
+  R.toneMapping = T3.NoToneMapping;   // トーンマップと sRGB 変換は post() の最後で1回だけ
+  S3 = new T3.Scene();
+  if (LOOK.overlay) R.setClearColor(0x000000, 0);   // 背景を透明にする（後ろの実写が見える）
+  else S3.background = col("background");
+  cam = new T3.PerspectiveCamera(40, W / H, 0.1, 200);
+  // 映り込み（金属・ガラスに映る周りの景色）。作品の色を映したいときは docs/threejs.md の「映り込み」
+  const pm = new T3.PMREMGenerator(R);
+  S3.environment = pm.fromScene(new T3.RoomEnvironment(), 0.04).texture;
+  buildWorld(); buildPost();
+  progress("3D を準備中…（シェーダーを組み立て中）");
+  // R.compile は見えている物だけが対象。隠れている物も一度見える状態にして組み立てる（初めて映るコマで引っかからないように）
+  const hidden = []; S3.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+  R.compile(S3, cam);
+  // compile は描き方の準備だけ。形を GPU へ送る・影の描き方・ガラス用の下地は初めて描くときに行われるので、ここで一度全部を描いておく
+  // （画面の外の物も描くよう、見えない物を省く働き＝frustumCulled もこのときだけ止める）
+  const culled = []; S3.traverse((o) => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
+  R.setRenderTarget(FX.main); R.render(S3, cam); R.setRenderTarget(null);
+  culled.forEach((o) => { o.frustumCulled = true; });
+  hidden.forEach((o) => { o.visible = false; });
+}
+
+// t 秒の1コマを描く：世界を t で決める → シーンを描く → ブルームと仕上げ → #cv に写す → 2D の文字を重ねる
+// 同じ t なら必ず同じコマにする（前のコマの状態・Math.random()・現在時刻に頼らない。乱数は t や番号から作る）
+function render(t) {
+  const st = updateWorld(t);
+  R.setRenderTarget(FX.main); R.clear(); R.render(S3, cam);
+  post(st.flash);
+  ctx.drawImage(glc, 0, 0, W, H);
+  ctx.fillStyle = C.foreground; ctx.font = `${scene.style.fontWeight} ${scene.style.fontSize}px "${scene.style.fontFamily}"`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(TX.title, W / 2, H * 0.12);
+  ctx.fillText(t.toFixed(2) + TX.timeSuffix, W / 2, H * 0.12 + scene.style.timeOffset);
+}
+
+// 音を ac に組み立てる。t0 が映像の 0 秒。scene.audio が無ければ無音
+// 作品だけの音を足すときは const S = SoundKit.fromScene(...) の後に S.whoosh(2.0) のように書く
+function buildAudio(ac, t0) {
+  SoundKit.fromScene(ac, t0, scene.audio, sounds);
+}
+
+// ===================== ここから下は共通の仕組み（基本さわらない） =====================
+// @kit:player_core:begin
+cv.width = W; cv.height = H;
+// 作品の全体がウィンドウに収まる大きさで表示する（縦横どちらがはみ出しても縮める）
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); cv.style.width = `${W * s}px`; cv.style.height = `${H * s}px`; }
+fit(); addEventListener("resize", fit);
+const img = {};
+const q = new URLSearchParams(location.search), still = q.get("t");
+const playBtn = document.getElementById("play"), seek = document.getElementById("seek"), timeOut = document.getElementById("time");
+seek.max = DURATION; seek.step = 1 / FPS;
+
+// 音のファイル（tools/video_to_js.mjs で js にしたもの）を AudioBuffer にする。load の中で使う
+async function loadSound(name) {
+  const src = window.AUDIO_B64 && window.AUDIO_B64[name];
+  if (!src) throw new Error(`音「${name}」の js が読み込まれていません`);
+  const bytes = Uint8Array.from(atob(src.data), (c) => c.charCodeAt(0));
+  return new OfflineAudioContext(2, 1, 48000).decodeAudioData(bytes.buffer);
+}
+
+// 設定の値を確かめる（MP4 は幅・高さが偶数、長さはコマ数が整数でないと、指定どおりにならない）
+function checkSettings() {
+  const frames = DURATION * FPS;
+  if (!(Number.isInteger(W) && Number.isInteger(H) && W > 0 && H > 0 && W % 2 === 0 && H % 2 === 0)) throw new Error(`W・H は偶数の整数にしてください（今：${W}×${H}）`);
+  if (!(Number.isInteger(FPS) && FPS > 0)) throw new Error(`FPS は整数にしてください（今：${FPS}）`);
+  if (!(DURATION > 0 && Math.abs(frames - Math.round(frames)) < 1e-6)) throw new Error(`DURATION × FPS がコマ数（整数）になるようにしてください（今：${DURATION}秒 × ${FPS} = ${frames}）`);
+}
+// 書体は、指定した太さそのものが読み込めたかまで確かめる（近い太さで代わりに描かれるのを防ぐ）
+async function loadFont(f, w) {
+  const faces = await document.fonts.load(`${w} 40px "${f}"`, TEXT).catch(() => []);
+  const ok = faces.some((x) => { const [a, b = a] = String(x.weight).split(" ").map(Number); return w >= a && w <= b; });
+  if (!ok) throw new Error(`書体を読み込めませんでした：${f} ${w}`);
+}
+const missing = [];   // 読み込めなかった画像（仮の表示になっているもの）
+const ready = Promise.resolve().then(checkSettings).then(() => Promise.all([
+  ...Object.entries(FONTS).flatMap(([f, ws]) => ws.map((w) => loadFont(f, w))),
+  ...Object.entries(IMAGES).map(([k, src]) => new Promise((ok) => {
+    const i = new Image(); i.onload = () => { img[k] = i; ok(); }; i.onerror = () => { img[k] = null; missing.push(`${k}（${src}）`); ok(); }; i.src = src;
+  })),
+])).then(() => load((msg) => { playBtn.textContent = msg; }))
+  .catch((e) => { playBtn.textContent = "読み込みに失敗しました：" + e.message; throw e; });
+
+let t = 0;
+function renderAt(s) { t = Math.min(Math.max(s, 0), DURATION); render(t); seek.value = t; timeOut.value = `${t.toFixed(2)} / ${DURATION.toFixed(2)} s`; }
+
+window.__motion = { duration: DURATION, fps: FPS, fonts: Object.keys(FONTS), ready, renderAt, buildAudio, missing };
+
+// 再生：音は書き出しと同じ方法（OfflineAudioContext）で作り、途中からでも同じ位置で鳴らす
+let ac = null, audioBuf = null, src = null, playing = false, starting = false, startT = 0, startAc = 0;
+function prepareAudio() {
+  const sr = 48000, off = new OfflineAudioContext(2, Math.ceil(DURATION * sr), sr);
+  buildAudio(off, 0); return off.startRendering();
+}
+async function play() {
+  if (playing || starting || playBtn.disabled) return;   // 連打しても1回だけ始める
+  starting = true;
+  try {
+    if (t >= DURATION) t = 0;
+    ac ??= new AudioContext(); await ac.resume();
+    const s = ac.createBufferSource(); s.buffer = audioBuf; s.connect(ac.destination);
+    startT = t; startAc = ac.currentTime; s.start(startAc, startT);
+    src = s; playing = true; playBtn.textContent = "❚❚ 止める"; requestAnimationFrame(tick); wake();
+  } catch (e) { playBtn.textContent = "再生できませんでした：" + e.message; }
+  finally { starting = false; }
+}
+function stop() {
+  if (src) { src.stop(); src = null; }
+  if (playing) { playing = false; playBtn.textContent = "▶ 再生"; wake(); }
+}
+// 確認用の帯：マウス・キーを使うと現れ、再生中は2秒たつと消える（止めているとき・帯の上にマウスがあるときは消さない）
+let idleTimer = 0, overUi = false;
+function wake() {
+  document.body.classList.remove("idle"); clearTimeout(idleTimer);
+  if (playing) idleTimer = setTimeout(() => { if (playing && !overUi) document.body.classList.add("idle"); }, 2000);
+}
+["mousemove", "mousedown", "keydown", "touchstart"].forEach((ev) => addEventListener(ev, wake));
+const uiBar = document.getElementById("ui");
+uiBar.addEventListener("mouseenter", () => { overUi = true; });
+uiBar.addEventListener("mouseleave", () => { overUi = false; wake(); });
+const toggle = () => (playing ? stop() : play());
+function tick() {
+  if (!playing) return;
+  const now = startT + ac.currentTime - startAc;
+  if (now >= DURATION) { renderAt(DURATION); stop(); return; }
+  renderAt(now); requestAnimationFrame(tick);
+}
+
+ready.then(async () => {
+  if (still !== null) { document.body.classList.add("still"); renderAt(Number(still)); return; }
+  renderAt(0);
+  if (missing.length) document.getElementById("warn").textContent = "仮の表示：" + missing.join("、");
+  seek.oninput = () => { stop(); renderAt(Number(seek.value)); };
+  // キー操作はスライダーを選んでいるときも同じにする（ブラウザ標準の動きは止めて、二重に動かないようにする）
+  addEventListener("keydown", (e) => {
+    const step = e.shiftKey ? 1 : 1 / FPS;
+    if (e.code === "Space") { if (e.target === playBtn) return; e.preventDefault(); toggle(); }   // ボタンを選んでいるときは、ボタンの標準の動き（クリック）に任せる
+    else if (e.code === "ArrowRight") { e.preventDefault(); stop(); renderAt(t + step); }
+    else if (e.code === "ArrowLeft") { e.preventDefault(); stop(); renderAt(t - step); }
+  });
+  playBtn.onclick = (e) => { if (e.detail !== 0) playBtn.blur(); toggle(); };   // マウスで押したときは選択を外す（Enter・スペースで押したときは選んだまま）
+  playBtn.textContent = "音を準備中…";   // 最初の再生で待たないよう、音は先に作っておく
+  try { audioBuf = await prepareAudio(); }
+  catch (e) { playBtn.textContent = "音の準備に失敗しました：" + e.message; return; }
+  playBtn.disabled = false; playBtn.textContent = "▶ 再生";
+}).catch((e) => { if (!playBtn.textContent.includes("失敗")) playBtn.textContent = "エラー：" + e.message; });
+// @kit:player_core:end
+</script>
+</body>
+</html>

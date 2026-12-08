@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>動きの見本</title>
+<style>
+:root{--bg:#f4f4f2;--fg:#1d1d1f;--muted:#666;--card:#fff;--line:#ddd;--accent:#2f6fde;--accent-fg:#fff;--grid:#ececec}
+@media (prefers-color-scheme:dark){:root{--bg:#18181a;--fg:#ececec;--muted:#a0a0a0;--card:#232326;--line:#3a3a3e;--accent:#6d9cff;--accent-fg:#101014;--grid:#2c2c30}}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 48px;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif}
+main{max-width:1280px;margin:0 auto}h1{font-size:24px;margin:0 0 4px}.lead{color:var(--muted);margin:0 0 8px}
+h2{font-size:18px;margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.card h4{margin:0;font-size:15px;font-family:ui-monospace,Menlo,Consolas,monospace}.card p{margin:0;color:var(--muted);font-size:12px}
+canvas{width:100%;height:auto;display:block}
+.note{font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<h1>動きの見本</h1>
+<p class="lead">作品で使える動き（<code>motion_kit.js</code>）の見本です。気に入った名前をそのまま AI に伝えてください（例：「ロゴは outBack で、文字は snappy のばねで」）。</p>
+<p class="note">上のグラフは時間（横）と進み具合（縦）、下の丸は実際の動きです。点線より上に出ている所は、行き先を少し行き過ぎています。</p>
+<div class="bar"><button id="toggle" class="on">❚❚ 止める</button>
+<label>速さ <input id="speed" type="range" min="0.25" max="2" step="0.25" value="1"><output id="speedOut">1倍</output></label></div>
+
+<h2>よく使うもの</h2><div class="grid" id="main"></div>
+<h2>ばね（spring）</h2><p class="note">物理のばねの動きです。止まるまでの長さは名前ごとに決まっています（カードの秒数）。</p><div class="grid" id="springs"></div>
+<h2>場面の切り替え（transition）</h2><p class="note">場面と場面をつなぐ切り替えです。前の場面（A）と後の場面（B）を行き来します。名前と指定をそのまま AI に伝えてください（例：「場面のつなぎは slide の left で」）。</p><div class="grid" id="trans"></div>
+<h2>そのほかのイージング</h2><div class="grid" id="rest"></div>
+</main>
+<script src="../_project_template/motion_kit.js"></script>
+<script>
+const M = window.MotionKit, E = M.ease;
+const MAIN = [
+  ["outCubic", "入ってくる・現れる（標準）"], ["inCubic", "出ていく・消える"], ["inOutCubic", "場所を移す・カメラ"],
+  ["outExpo", "勢いよく入って、ぴたっと止まる"], ["outBack", "少し行き過ぎて戻る（ポップ）"], ["inOutSine", "穏やかに移る"],
+  ["outBounce", "落ちて跳ねる"], ["outElastic", "びよんと揺れて止まる"], ["linear", "一定の速さ（回転・流れる背景）"],
+];
+const SPRING_NOTE = { default: "ほどよく1回行き過ぎる", soft: "ふわっと、行き過ぎずに止まる", snappy: "きびきび止まる（文字・UI）", bouncy: "ぽよんと何度か跳ねる", heavy: "重い物がゆっくり落ち着く" };
+const used = new Set(MAIN.map((m) => m[0]));
+const REST = Object.keys(E).filter((k) => !used.has(k) && !["bezier", "back", "steps", "reverse"].includes(k)).map((k) => [k, ""]);
+REST.push(["back(3)", "もっと行き過ぎる outBack"], ["steps(6)", "6段のカクカク（コマ撮り風）"], ["bezier(.2,.8,.2,1)", "CSS の cubic-bezier と同じ値"]);
+const fnOf = (name) => name === "back(3)" ? E.back(3) : name === "steps(6)" ? E.steps(6) : name.startsWith("bezier") ? E.bezier(0.2, 0.8, 0.2, 1) : E[name];
+
+const cards = [], tcards = [];
+function card(parent, title, note, f, dur) {
+  const el = document.createElement("div"); el.className = "card";
+  el.innerHTML = `<h4></h4><p></p><canvas width="440" height="300"></canvas>`;
+  el.querySelector("h4").textContent = title; el.querySelector("p").textContent = note;
+  parent.appendChild(el); cards.push({ cv: el.querySelector("canvas"), f, dur });
+}
+for (const [n, d] of MAIN) card(document.getElementById("main"), n, d, E[n], 1);
+for (const n of Object.keys(M.springs)) { const T = M.springTime(n); card(document.getElementById("springs"), `"${n}"`, `${SPRING_NOTE[n] || ""}・約${T.toFixed(1)}秒`, (x) => M.spring(x * T, n), T); }
+for (const [n, d] of REST) card(document.getElementById("rest"), n, d, fnOf(n), 1);
+// 切り替えの見本：A（暖色）と B（寒色）の2場面を行き来する
+const TRANS = [
+  [{ kind: "fade" }], [{ kind: "dip" }], [{ kind: "dip", color: "#ffffff" }, "白に抜ける"], [{ kind: "slide", dir: "left" }], [{ kind: "slide", dir: "up" }],
+  [{ kind: "cover", dir: "left" }], [{ kind: "wipe", dir: "left" }], [{ kind: "wipe", dir: "down", soft: 0.5 }, "境目をぼかす"], [{ kind: "iris" }],
+  [{ kind: "iris", x: 0.25, y: 0.5, soft: 0.3 }, "中心をずらす"], [{ kind: "zoom" }], [{ kind: "blur" }], [{ kind: "blinds", dir: "left" }], [{ kind: "blinds", dir: "down", count: 6 }, "帯を6本"], [{ kind: "cut" }],
+];
+const font = '700 64px system-ui, -apple-system, "Hiragino Sans", sans-serif';
+const sceneA = (c) => { const w = c.canvas.width, h = c.canvas.height; c.fillStyle = "#e4572e"; c.fillRect(0, 0, w, h); c.fillStyle = "#ffc914"; c.beginPath(); c.arc(w * 0.3, h * 0.5, h * 0.28, 0, Math.PI * 2); c.fill(); c.fillStyle = "#fff"; c.font = font; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("A", w * 0.7, h * 0.5); };
+const sceneB = (c) => { const w = c.canvas.width, h = c.canvas.height; c.fillStyle = "#17bebb"; c.fillRect(0, 0, w, h); c.fillStyle = "#2e282a"; c.fillRect(w * 0.55, h * 0.22, h * 0.56, h * 0.56); c.fillStyle = "#fff"; c.font = font; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("B", w * 0.27, h * 0.5); };
+for (const [o, note] of TRANS) {
+  const el = document.createElement("div"); el.className = "card";
+  const opts = Object.entries(o).filter(([k]) => k !== "kind").map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ");
+  el.innerHTML = '<h4></h4><p></p><canvas width="440" height="248"></canvas>';
+  el.querySelector("h4").textContent = o.kind + (opts ? ` { ${opts} }` : "");
+  el.querySelector("p").textContent = note || M.transitions[o.kind];
+  document.getElementById("trans").appendChild(el);
+  tcards.push({ ctx: el.querySelector("canvas").getContext("2d"), o });
+}
+
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function draw(c, u) {
+  const ctx = c.cv.getContext("2d"), w = c.cv.width, px = 24, top = 60, bot = 180;   // 進み具合 0 が bot、1 が top（行き過ぎも見えるよう上下に余白）
+  const Y = (v) => bot - (bot - top) * v, X = (x) => px + (w - 2 * px) * x;
+  ctx.clearRect(0, 0, w, c.cv.height);
+  ctx.strokeStyle = css("--grid"); ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+  for (const v of [0, 1]) { ctx.beginPath(); ctx.moveTo(px, Y(v)); ctx.lineTo(w - px, Y(v)); ctx.stroke(); }
+  ctx.setLineDash([]); ctx.strokeStyle = css("--muted"); ctx.lineWidth = 3; ctx.beginPath();
+  for (let i = 0; i <= 120; i++) { const x = i / 120, y = Y(c.f(x)); i ? ctx.lineTo(X(x), y) : ctx.moveTo(X(x), y); }
+  ctx.stroke();
+  const p = c.f(u);
+  ctx.fillStyle = css("--accent");
+  ctx.beginPath(); ctx.arc(X(u), Y(p), 7, 0, Math.PI * 2); ctx.fill();
+  const ty = 255, x0 = 40, x1 = w - 40;
+  ctx.strokeStyle = css("--grid"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, ty); ctx.lineTo(x1, ty); ctx.stroke();
+  ctx.beginPath(); ctx.arc(M.lerp(x0, x1, p), ty, 18, 0, Math.PI * 2); ctx.fill();
+}
+let playing = true, speed = 1, clock = 0, last = performance.now();
+function tick(now) {
+  const dt = (now - last) / 1000; last = now;
+  if (playing) clock += dt * speed;
+  for (const c of cards) { const period = c.dur + 0.8, u = Math.min(1, (clock % period) / c.dur); draw(c, u); }
+  // 切り替え：A を 0.7秒 → 0.8秒で B へ → B を 0.7秒 → 0.8秒で A へ
+  const ph = clock % 3;
+  for (const c of tcards) {
+    if (ph < 0.7) M.transition(c.ctx, 0, sceneA, sceneB, c.o);
+    else if (ph < 1.5) M.transition(c.ctx, (ph - 0.7) / 0.8, sceneA, sceneB, c.o);
+    else if (ph < 2.2) M.transition(c.ctx, 1, sceneA, sceneB, c.o);
+    else M.transition(c.ctx, (ph - 2.2) / 0.8, sceneB, sceneA, c.o);
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+const tg = document.getElementById("toggle");
+tg.onclick = () => { playing = !playing; tg.classList.toggle("on", playing); tg.textContent = playing ? "❚❚ 止める" : "▶ 動かす"; };
+const sp = document.getElementById("speed"), so = document.getElementById("speedOut");
+sp.oninput = () => { speed = Number(sp.value); so.textContent = `${speed}倍`; };
+</script>
+</body></html>

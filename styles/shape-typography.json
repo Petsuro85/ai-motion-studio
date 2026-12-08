@@ -1,0 +1,316 @@
+{
+  "category": "shape-typography",
+  "styles": [
+    {
+      "id": "bauhaus",
+      "name": "バウハウス",
+      "summary": "丸・三角・四角が集まって画面ができる",
+      "visual": "円・三角・矩形、原色、明快な構図",
+      "presets": {
+        "palette": [
+          "#E63946",
+          "#F4C430",
+          "#2455A4",
+          "#F5F1E8"
+        ],
+        "easing": "easeOutCubic、図形の着地は短いovershoot",
+        "typography": "太い文字を図形と同じグリッドに置く"
+      },
+      "suggested_motions": [
+        "rotate",
+        "assemble",
+        "disassemble"
+      ],
+      "suggested_music": [
+        "corporate",
+        "house",
+        "tech"
+      ]
+    },
+    {
+      "id": "swiss-style",
+      "name": "スイス・スタイル",
+      "summary": "文字と線がきれいにそろって動く",
+      "visual": "グリッド、余白、整然とした文字組み",
+      "presets": {
+        "palette": [
+          "#FFFFFF",
+          "#111111",
+          "#D92828"
+        ],
+        "easing": "easeInOutCubic、等速区間を長めに",
+        "typography": "整列と文字の大小で階層を作る"
+      },
+      "suggested_motions": [
+        "assemble",
+        "draw",
+        "flow"
+      ],
+      "suggested_music": [
+        "corporate",
+        "tech",
+        "ambient"
+      ]
+    },
+    {
+      "id": "minimalism",
+      "name": "ミニマリズム",
+      "summary": "少ない形と広い余白で静かに見せる",
+      "visual": "少要素、大きな余白、限定色",
+      "presets": {
+        "palette": [
+          "#F7F7F2",
+          "#1C1C1C",
+          "#6B8E8A"
+        ],
+        "easing": "easeInOutSine、静止の間を十分に",
+        "typography": "短い文言を大きく、一画面一メッセージ"
+      },
+      "suggested_motions": [
+        "flow",
+        "stretch",
+        "float"
+      ],
+      "suggested_music": [
+        "ambient",
+        "lofi",
+        "corporate"
+      ]
+    },
+    {
+      "id": "de-stijl",
+      "name": "デ・ステイル",
+      "summary": "縦横の線と色の四角が組み替わる",
+      "visual": "原色の矩形、黒い縦横線、非対称",
+      "presets": {
+        "palette": [
+          "#D52B1E",
+          "#F6D32D",
+          "#184A98",
+          "#F7F4EB",
+          "#111111"
+        ],
+        "easing": "easeInOutQuad、直線方向の移動",
+        "typography": "文字は矩形の区画に収める"
+      },
+      "suggested_motions": [
+        "stretch",
+        "assemble",
+        "disassemble"
+      ],
+      "suggested_music": [
+        "house",
+        "corporate",
+        "funk"
+      ]
+    },
+    {
+      "id": "suprematism",
+      "name": "シュプレマティズム",
+      "summary": "色の形が浮かびながら重なり合う",
+      "visual": "抽象幾何、斜めの軸、広い背景",
+      "presets": {
+        "palette": [
+          "#F5F0E6",
+          "#D5352A",
+          "#151515",
+          "#235789"
+        ],
+        "easing": "easeInOutSine、緩い浮遊",
+        "typography": "文字は少量、図形との均衡を優先"
+      },
+      "suggested_motions": [
+        "float",
+        "rotate",
+        "assemble"
+      ],
+      "suggested_music": [
+        "ambient",
+        "cinematic",
+        "house"
+      ]
+    },
+    {
+      "id": "constructivism",
+      "name": "ロシア構成主義",
+      "summary": "太い文字と斜めの形が力強く飛び出す",
+      "visual": "対角線、強い文字、幾何学構図",
+      "presets": {
+        "palette": [
+          "#D52A20",
+          "#161616",
+          "#EEE6D4"
+        ],
+        "easing": "easeOutExpo、短い登場と明確な停止",
+        "typography": "太い文字を斜め軸に配置し完成時は読める角度へ"
+      },
+      "suggested_motions": [
+        "assemble",
+        "disassemble",
+        "step"
+      ],
+      "suggested_music": [
+        "cinematic",
+        "trap",
+        "tech"
+      ]
+    },
+    {
+      "id": "memphis",
+      "name": "メンフィスデザイン",
+      "summary": "カラフルな形が跳ねてにぎやかに動く",
+      "visual": "幾何パターン、多色、遊びのある配置",
+      "presets": {
+        "palette": [
+          "#FF6B9A",
+          "#FFD54F",
+          "#4BC7CF",
+          "#6746A6",
+          "#FAF4EA"
+        ],
+        "easing": "easeOutBack、軽いbounce",
+        "typography": "文字は単純な大きい形に乗せる"
+      },
+      "suggested_motions": [
+        "bounce",
+        "rotate",
+        "swap"
+      ],
+      "suggested_music": [
+        "pop",
+        "funk",
+        "future"
+      ]
+    },
+    {
+      "id": "mid-century-modern",
+      "name": "ミッドセンチュリー・モダン",
+      "summary": "やわらかな形が軽やかに組み替わる",
+      "visual": "有機形、切り絵、軽快な構図",
+      "presets": {
+        "palette": [
+          "#D77946",
+          "#D9B44A",
+          "#3B7773",
+          "#F1E7CF"
+        ],
+        "easing": "easeInOutQuad、滑らかな移動",
+        "typography": "読みやすい太さで有機形の余白に置く"
+      },
+      "suggested_motions": [
+        "flow",
+        "swap",
+        "assemble"
+      ],
+      "suggested_music": [
+        "funk",
+        "acoustic",
+        "lofi"
+      ]
+    },
+    {
+      "id": "new-wave",
+      "name": "ニュー・ウェーブ・デザイン",
+      "summary": "文字が自由に広がって重なり合う",
+      "visual": "実験的タイポグラフィ、崩したグリッド",
+      "presets": {
+        "palette": [
+          "#EDE5DA",
+          "#151515",
+          "#EA3B91",
+          "#23B7BF"
+        ],
+        "easing": "easeOutCubic、時間差の登場",
+        "typography": "分散と重なりを使い主文は完成時に整える"
+      },
+      "suggested_motions": [
+        "disassemble",
+        "assemble",
+        "color-shift"
+      ],
+      "suggested_music": [
+        "house",
+        "pop",
+        "funk"
+      ]
+    },
+    {
+      "id": "deconstructivism",
+      "name": "デコンストラクティビズム",
+      "summary": "文字や画面が割れて別の形に組み直る",
+      "visual": "分断、ずれ、非対称、レイヤー",
+      "presets": {
+        "palette": [
+          "#E8E5DF",
+          "#171717",
+          "#D94343",
+          "#757575"
+        ],
+        "easing": "easeInOutExpo、分解時に明確な加速",
+        "typography": "断片化しても読める完成区間を確保"
+      },
+      "suggested_motions": [
+        "disassemble",
+        "assemble",
+        "swap"
+      ],
+      "suggested_music": [
+        "trap",
+        "tech",
+        "cinematic"
+      ]
+    },
+    {
+      "id": "op-art",
+      "name": "オプ・アート",
+      "summary": "くり返す模様が回って不思議に見える",
+      "visual": "反復パターン、位相差、錯視",
+      "presets": {
+        "palette": [
+          "#111111",
+          "#F5F5F5",
+          "#747474"
+        ],
+        "easing": "linear、位相差はゆっくり変化",
+        "typography": "主文は無地領域に固定し模様と分離"
+      },
+      "suggested_motions": [
+        "rotate",
+        "stretch",
+        "flow"
+      ],
+      "suggested_music": [
+        "tech",
+        "house",
+        "ambient"
+      ]
+    },
+    {
+      "id": "maximalism",
+      "name": "マキシマリズム",
+      "summary": "色も形も文字もいっぱいに広がる",
+      "visual": "高密度、多色、多層、反復",
+      "presets": {
+        "palette": [
+          "#F52B62",
+          "#F9D54A",
+          "#2962FF",
+          "#25CF97",
+          "#201547"
+        ],
+        "easing": "easeOutBack、連続登場で密度を変える",
+        "typography": "主文の周囲だけ余白と強いコントラストを確保"
+      },
+      "suggested_motions": [
+        "assemble",
+        "bounce",
+        "swap"
+      ],
+      "suggested_music": [
+        "future",
+        "pop",
+        "funk"
+      ]
+    }
+  ]
+}

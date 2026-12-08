@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音の見本</title>
+<style>
+:root{--bg:#f4f4f2;--fg:#1d1d1f;--muted:#666;--card:#fff;--line:#ddd;--accent:#2f6fde;--accent-fg:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#18181a;--fg:#ececec;--muted:#a0a0a0;--card:#232326;--line:#3a3a3e;--accent:#6d9cff;--accent-fg:#101014}}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 48px;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif}
+main{max-width:1280px;margin:0 auto}h1{font-size:24px;margin:0 0 4px}.lead{color:var(--muted);margin:0 0 8px}
+h2{font-size:18px;margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}h3{font-size:14px;margin:18px 0 8px;color:var(--muted);font-weight:600}
+.bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar output{font-variant-numeric:tabular-nums;color:var(--muted);min-width:14em}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}button:disabled{opacity:.6;cursor:progress}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.card h4{margin:0;font-size:16px}.card h4 span{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.card p{margin:0;color:var(--muted);font-size:13px}.card .meta{font-size:12px;color:var(--muted)}
+.card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.types{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
+.types .t{display:flex;align-items:center;gap:8px}.types .t button{flex:none}.types .t span{font-size:12px;color:var(--muted);line-height:1.4}
+.sfx{display:flex;flex-wrap:wrap;gap:8px}.sfx button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:150px}
+.sfx b{font-weight:600}.sfx small{color:var(--muted);font-size:11px}
+.note{font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<h1>音の見本</h1>
+<p class="lead">ボタンを押すと、その場で音を作って鳴らします（音のファイルは使っていません）。気に入った名前をそのまま AI に伝えてください（例：「曲は corporate、ロゴは epic で」）。</p>
+<p class="note">はじめて押したときは、音を作るのに数秒かかります。2回目からはすぐ鳴ります。</p>
+<div class="bar"><button id="stop">■ 止める</button><output id="status">待機中</output></div>
+
+<h2>曲のスタイル（12種・型と合わせて48通り）</h2>
+<p class="note">「静か→ふつう→盛り上がる」の順に、元気さが上がっていく16秒ほどの見本です。実際の作品では、場面に合わせて元気さを上げ下げします。</p>
+<p class="note">各スタイルには「基本の曲」と、楽器・リズム・和音の進行が違う「型 a・b・c」があります。気に入った型は「corporate の型 b」のように伝えてください。</p>
+<div class="grid" id="styles"></div>
+
+<h2>効果音</h2>
+<div id="sfx"></div>
+
+<h2>ロゴ登場の決め音</h2>
+<div class="sfx" id="logo"></div>
+</main>
+<script src="../_project_template/sound_kit.js"></script>
+<script>
+const status = document.getElementById("status"), cache = new Map();
+let ctx = null, playing = null;
+const stop = () => { if (playing) { try { playing.stop(); } catch {} playing = null; } document.querySelectorAll("button.on").forEach((b) => b.classList.remove("on")); status.value = "待機中"; };
+document.getElementById("stop").onclick = stop;
+// 書き出しと同じ方法（OfflineAudioContext）で作ってから鳴らす
+async function play(key, secs, build, btn) {
+  stop(); ctx ??= new AudioContext(); await ctx.resume();
+  if (!cache.has(key)) {
+    btn.disabled = true; status.value = "音を作っています…";
+    try {
+      const ac = new OfflineAudioContext(2, Math.ceil(secs * 48000), 48000);
+      build(ac); cache.set(key, await ac.startRendering());
+    } catch (e) { status.value = "作れませんでした：" + e.message; btn.disabled = false; return; }
+    btn.disabled = false;
+  }
+  const s = ctx.createBufferSource(); s.buffer = cache.get(key); s.connect(ctx.destination); s.start();
+  playing = s; btn.classList.add("on"); status.value = "再生中：" + key;
+  s.onended = () => { if (playing === s) stop(); };
+}
+// 曲
+const box = document.getElementById("styles");
+for (const [id, st] of Object.entries(SoundKit.styles)) {
+  const P = SoundKit.plan({ style: id, from: 0, to: 18, sections: [{ at: 0, energy: 1 }], bpm: undefined });
+  const bar = P.bar, to = Math.min(18, bar * 8), end = Math.floor(to / bar) * bar;
+  const sections = [{ at: 0, energy: 1 }, { at: bar * 2, energy: 2 }, { at: bar * 5, energy: 3 }];
+  const c = document.createElement("div"); c.className = "card";
+  c.innerHTML = `<h4>${st.name}<span>${id}</span></h4><p>${st.summary}</p><div class="meta">${st.bpm} BPM ・ ${st.key}</div><div class="row"></div>`;
+  const row = c.querySelector(".row");
+  const add = (label, key, secs, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => play(key, secs, fn, b); row.append(b); };
+  add("▶ 聞く", id, end + 3.5, (ac) => { const p = SoundKit.plan({ style: id, from: 0, to: end, sections, end: "ring" }); SoundKit.create(ac, 0, { key: p.key }).song(p); });
+  add("いちばん盛り上がる所", id + "（盛り上がり）", bar * 4 + 3.5, (ac) => { const p = SoundKit.plan({ style: id, from: 0, to: bar * 4, sections: [{ at: 0, energy: 3 }], end: "ring" }); SoundKit.create(ac, 0, { key: p.key }).song(p); });
+  // 型 a〜c：テンポが型ごとに違うので、小節の長さは型ごとに計算する
+  const tbox = document.createElement("div"); tbox.className = "types"; c.append(tbox);
+  for (const [t, ty] of Object.entries(st.types || {})) {
+    const tb = SoundKit.plan({ style: id, type: t, from: 0, to: 18 }).bar, tend = Math.floor(Math.min(18, tb * 8) / tb) * tb;
+    const tsec = [{ at: 0, energy: 1 }, { at: tb * 2, energy: 2 }, { at: tb * 5, energy: 3 }];
+    const row2 = document.createElement("div"); row2.className = "t";
+    const b = document.createElement("button"); b.textContent = `▶ 型 ${t}`;
+    b.onclick = () => play(`${id} 型${t}`, tend + 3.5, (ac) => { const p = SoundKit.plan({ style: id, type: t, from: 0, to: tend, sections: tsec, end: "ring" }); SoundKit.create(ac, 0, { key: p.key }).song(p); }, b);
+    const lab = document.createElement("span"); lab.innerHTML = `<b style="color:var(--fg)">${ty.name}</b>　${ty.summary}（${ty.bpm} BPM・${ty.key}）`;
+    row2.append(b, lab); tbox.append(row2);
+  }
+  box.append(c);
+}
+// 効果音
+const groups = [
+  ["動き・場面転換", [["whoosh", {}], ["whoosh", { size: "l", dir: "lr" }, "大きく横切る"], ["swipe", {}], ["slide", {}], ["boing", {}]]],
+  ["強調・盛り上げ", [["impact", { weight: "light" }, "軽く"], ["impact", { weight: "mid" }, "ふつう"], ["impact", { weight: "heavy" }, "重く"], ["stamp", {}], ["subDrop", {}], ["riser", { len: 2 }], ["reverse", {}], ["downlifter", {}]]],
+  ["出現・操作", [["pop", {}], ["pop", { kind: "soft" }, "やわらか"], ["drop", {}], ["click", {}], ["tick", {}], ["type", {}], ["notify", {}], ["shutter", {}], ["paper", {}]]],
+  ["光・結果", [["ding", {}], ["chime", {}], ["kira", {}], ["sparkle", {}], ["success", {}], ["error", {}], ["glitch", {}]]],
+];
+const sfxBox = document.getElementById("sfx");
+const lead = { riser: 2.2, reverse: 1.6 };
+for (const [title, items] of groups) {
+  const h = document.createElement("h3"); h.textContent = title; sfxBox.append(h);
+  const wrap = document.createElement("div"); wrap.className = "sfx"; sfxBox.append(wrap);
+  for (const [name, opt, sub] of items) {
+    const desc = SoundKit.sfx[name] || "", label = desc.split("（")[0];
+    const b = document.createElement("button"); b.innerHTML = `<b>${label}${sub ? "・" + sub : ""}</b><small>${name}${Object.keys(opt).length ? " " + JSON.stringify(opt).replace(/[{}"]/g, "") : ""}</small>`;
+    const at = (lead[name] || 0) + 0.15;
+    b.onclick = () => play(name + JSON.stringify(opt), at + 3, (ac) => { const S = SoundKit.create(ac, 0, { key: "C" }); if (name === "type") S.type(at, 14); else if (name === "pop") { S.pop(at, opt); S.pop(at + 0.22, { ...opt, climb: true }); S.pop(at + 0.44, { ...opt, climb: true }); } else S[name](at, opt); }, b);
+    wrap.append(b);
+  }
+}
+const logoBox = document.getElementById("logo");
+for (const [mood, label] of [["bright", "明るい"], ["epic", "壮大"], ["tech", "テック"], ["soft", "やさしい"]]) {
+  const b = document.createElement("button"); b.innerHTML = `<b>${label}</b><small>logo mood:${mood}</small>`;
+  b.onclick = () => play("logo " + mood, 5.5, (ac) => SoundKit.create(ac, 0, { key: "C" }).logo(1.8, { mood }), b);
+  logoBox.append(b);
+}
+</script>
+</body></html>

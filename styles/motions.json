@@ -1,0 +1,82 @@
+{
+  "motions": [
+    {
+      "id": "rotate",
+      "name": "回転",
+      "summary": "形や文字がくるりと回る",
+      "implementation_hint": "中心を固定しrotate(angle(t))。文字を読む区間は回転を止める。"
+    },
+    {
+      "id": "assemble",
+      "name": "組み上がる",
+      "summary": "ばらばらの部品が集まって形になる",
+      "implementation_hint": "各部品の開始位置から完成位置へ補間。登場を少しずつずらす。"
+    },
+    {
+      "id": "disassemble",
+      "name": "分解する",
+      "summary": "一つの形がばらばらに広がる",
+      "implementation_hint": "固定した部品番号から移動方向を決め、完成形から外へ補間する。"
+    },
+    {
+      "id": "stretch",
+      "name": "伸び縮み",
+      "summary": "形が伸びたり小さくなったりする",
+      "implementation_hint": "支点を固定してscaleX/scaleYを補間。文字の読みやすさを保つ。"
+    },
+    {
+      "id": "bounce",
+      "name": "跳ねる",
+      "summary": "形が弾んで元気よく飛び出す",
+      "implementation_hint": "減衰するsinをtから計算。着地時の縦縮み・横広がりを連動させる。"
+    },
+    {
+      "id": "float",
+      "name": "浮遊する",
+      "summary": "形がふわふわと空中を漂う",
+      "implementation_hint": "番号ごとの固定位相とsin(t)で位置・角度を決定。微細な上下動にする。"
+    },
+    {
+      "id": "draw",
+      "name": "線で描き出す",
+      "summary": "線が伸びて絵や文字が現れる",
+      "implementation_hint": "パスの長さと進行率で線を描く。文字は完成後に読み取り時間を設ける。"
+    },
+    {
+      "id": "melt",
+      "name": "溶ける・混ざる",
+      "summary": "形がとろけて別の形に変わる",
+      "implementation_hint": "対応する輪郭点を補間し、曲線を連続化する。文字は読める完成形を保持。"
+    },
+    {
+      "id": "flow",
+      "name": "流れる",
+      "summary": "色や形がなめらかに流れていく",
+      "implementation_hint": "位置とグラデーションの位相をtから求める。端の折り返しは画面外で処理。"
+    },
+    {
+      "id": "color-shift",
+      "name": "色がずれる",
+      "summary": "色の重なりが少しずつずれて動く",
+      "implementation_hint": "色版ごとに固定した位相の小さいオフセット。前コマの蓄積は使わない。"
+    },
+    {
+      "id": "step",
+      "name": "コマ送り",
+      "summary": "絵が少しずつ切り替わって動く",
+      "implementation_hint": "floor(t * rate)で段階を選ぶ。PNGのコマは事前確認した順に切り替える。"
+    },
+    {
+      "id": "swap",
+      "name": "入れ替わる",
+      "summary": "紙や写真や形が次々に入れ替わる",
+      "implementation_hint": "固定の区間番号から素材とマスクを選ぶ。一つの支点で画面をつなぐ。"
+    },
+    {
+      "id": "depth",
+      "name": "奥へ進む",
+      "summary": "奥に向かって広がりながら進む",
+      "implementation_hint": "tから奥行きを求めて投影。近接で急拡大しないよう深度を制限する。"
+    }
+  ]
+}

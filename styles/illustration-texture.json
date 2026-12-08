@@ -1,0 +1,317 @@
+{
+  "category": "illustration-texture",
+  "styles": [
+    {
+      "id": "flat-design",
+      "name": "フラットデザイン",
+      "summary": "すっきりした色の形が次々に変わる",
+      "visual": "平面的色面、簡潔な形、少ない陰影",
+      "presets": {
+        "palette": [
+          "#2B6CB0",
+          "#47B39C",
+          "#F4B942",
+          "#F4F7FA"
+        ],
+        "easing": "easeInOutCubic、形の連携を滑らかに",
+        "typography": "明瞭な太さと十分なコントラスト"
+      },
+      "suggested_motions": [
+        "stretch",
+        "assemble",
+        "swap"
+      ],
+      "suggested_music": [
+        "corporate",
+        "pop",
+        "acoustic"
+      ]
+    },
+    {
+      "id": "corporate-memphis",
+      "name": "コーポレート・メンフィス",
+      "summary": "人と形が大きくのびのびと動く",
+      "visual": "デフォルメ人物、自由な人体比率、色面",
+      "presets": {
+        "palette": [
+          "#6554C0",
+          "#F3AAAC",
+          "#F4CB64",
+          "#287D8E",
+          "#F7F0E8"
+        ],
+        "easing": "easeInOutSine、手足の動きを時間差に",
+        "typography": "人物と重ねず広い色面に文字を置く"
+      },
+      "suggested_motions": [
+        "stretch",
+        "bounce",
+        "assemble"
+      ],
+      "suggested_music": [
+        "corporate",
+        "pop",
+        "acoustic"
+      ]
+    },
+    {
+      "id": "isometric",
+      "name": "アイソメトリック",
+      "summary": "立体の部品が集まって街や物になる",
+      "visual": "等角投影、奥行き、組立構図",
+      "presets": {
+        "palette": [
+          "#3978A8",
+          "#6CC4AE",
+          "#F3C46B",
+          "#EAF1F5"
+        ],
+        "easing": "easeOutCubic、部品を順に着地",
+        "typography": "文字は画面に平行に置き奥行き投影しない"
+      },
+      "suggested_motions": [
+        "assemble",
+        "depth",
+        "disassemble"
+      ],
+      "suggested_music": [
+        "corporate",
+        "tech",
+        "chiptune"
+      ]
+    },
+    {
+      "id": "claymorphism",
+      "name": "クレイモーフィズム",
+      "summary": "丸い形が粘土のようにぷにっと弾む",
+      "visual": "粘土の丸み、柔らかい陰影、立体",
+      "presets": {
+        "palette": [
+          "#ECA6B9",
+          "#92C8C1",
+          "#EBD79A",
+          "#F4ECE2"
+        ],
+        "easing": "減衰spring、圧縮と反発を連動",
+        "typography": "丸い形に合う太さ、文字の影は控えめ"
+      },
+      "suggested_motions": [
+        "bounce",
+        "stretch",
+        "melt"
+      ],
+      "suggested_music": [
+        "pop",
+        "acoustic",
+        "lofi"
+      ]
+    },
+    {
+      "id": "pixel-art",
+      "name": "ピクセルアート",
+      "summary": "小さな四角が集まって少しずつ動く",
+      "visual": "ドット、低解像度の輪郭、段階的形",
+      "presets": {
+        "palette": [
+          "#1B1937",
+          "#5846A6",
+          "#52C9A5",
+          "#F8D86C"
+        ],
+        "easing": "steps、格子単位で移動",
+        "typography": "既存書体を格子と合わせて配置、読める大きさを保つ"
+      },
+      "suggested_motions": [
+        "step",
+        "assemble",
+        "disassemble"
+      ],
+      "suggested_music": [
+        "chiptune",
+        "pop",
+        "future"
+      ]
+    },
+    {
+      "id": "ligne-claire",
+      "name": "リーニュ・クレール",
+      "summary": "くっきりした線と色で絵が動き出す",
+      "visual": "均一な輪郭、明快な彩色",
+      "presets": {
+        "palette": [
+          "#202A35",
+          "#F6DE9A",
+          "#81B7CE",
+          "#E78B70"
+        ],
+        "easing": "easeInOutQuad、輪郭を安定させる",
+        "typography": "均一線と調和する文字、吹き出し内で整列"
+      },
+      "suggested_motions": [
+        "draw",
+        "step",
+        "swap"
+      ],
+      "suggested_music": [
+        "acoustic",
+        "funk",
+        "corporate"
+      ]
+    },
+    {
+      "id": "collage",
+      "name": "コラージュ",
+      "summary": "紙や写真を切って貼ったように動く",
+      "visual": "切り抜き写真、紙、文字のレイヤー",
+      "presets": {
+        "palette": [
+          "#EEE4D0",
+          "#222222",
+          "#B84232",
+          "#49756B"
+        ],
+        "easing": "easeOutCubic、短いstepsで紙の手触り",
+        "typography": "切り貼り感を出しても主文の書体と配置は統一"
+      },
+      "suggested_motions": [
+        "swap",
+        "assemble",
+        "step"
+      ],
+      "suggested_music": [
+        "lofi",
+        "funk",
+        "acoustic"
+      ]
+    },
+    {
+      "id": "risograph",
+      "name": "リゾグラフ",
+      "summary": "色が重なって紙に刷ったように見える",
+      "visual": "色版のずれ、粒子、印刷質感",
+      "presets": {
+        "palette": [
+          "#E75246",
+          "#2853A2",
+          "#F5C84C",
+          "#F2EAD7"
+        ],
+        "easing": "easeInOutSine、小さい色版オフセット",
+        "typography": "文字も色版に分けるが主文のずれは小さく"
+      },
+      "suggested_motions": [
+        "color-shift",
+        "assemble",
+        "step"
+      ],
+      "suggested_music": [
+        "lofi",
+        "acoustic",
+        "house"
+      ]
+    },
+    {
+      "id": "halftone",
+      "name": "ハーフトーン",
+      "summary": "小さな点が広がって絵が現れる",
+      "visual": "網点、印刷濃淡、点の密度",
+      "presets": {
+        "palette": [
+          "#151515",
+          "#F1E9D8",
+          "#C73D46"
+        ],
+        "easing": "easeInOutQuad、点径を連続補間",
+        "typography": "主文は網点化せず、背景と読みやすさを分ける"
+      },
+      "suggested_motions": [
+        "stretch",
+        "assemble",
+        "flow"
+      ],
+      "suggested_music": [
+        "funk",
+        "pop",
+        "lofi"
+      ]
+    },
+    {
+      "id": "duotone",
+      "name": "デュオトーン",
+      "summary": "二つの色で写真や形を大胆に見せる",
+      "visual": "二色で整理した画像、明暗の色分け",
+      "presets": {
+        "palette": [
+          "#202557",
+          "#F47C90",
+          "#FFF4E6"
+        ],
+        "easing": "easeInOutCubic、マスクと色を連動",
+        "typography": "写真は二色、主文には明るい第三色も使用可"
+      },
+      "suggested_motions": [
+        "color-shift",
+        "flow",
+        "swap"
+      ],
+      "suggested_music": [
+        "house",
+        "trap",
+        "cinematic"
+      ]
+    },
+    {
+      "id": "pop-art",
+      "name": "ポップアート",
+      "summary": "強い色と吹き出しが元気に飛び出す",
+      "visual": "コミック、強い色、画像の反復",
+      "presets": {
+        "palette": [
+          "#F44336",
+          "#FFD83D",
+          "#2477C3",
+          "#111111",
+          "#FFF7E8"
+        ],
+        "easing": "easeOutBack、弾む登場",
+        "typography": "短い太文字を吹き出しに配置"
+      },
+      "suggested_motions": [
+        "bounce",
+        "swap",
+        "assemble"
+      ],
+      "suggested_music": [
+        "pop",
+        "funk",
+        "future"
+      ]
+    },
+    {
+      "id": "grunge",
+      "name": "グランジデザイン",
+      "summary": "かすれた文字や傷が少しずつ現れる",
+      "visual": "傷、汚れ、かすれ、粗い印刷",
+      "presets": {
+        "palette": [
+          "#2B2723",
+          "#9C4437",
+          "#C3AB85",
+          "#E7DDC9"
+        ],
+        "easing": "steps、固定マスクで荒い現れ方",
+        "typography": "主文の欠損は控えめ、完成時の読解を優先"
+      },
+      "suggested_motions": [
+        "step",
+        "draw",
+        "disassemble"
+      ],
+      "suggested_music": [
+        "trap",
+        "lofi",
+        "cinematic"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "ai-motion-studio",
+  "private": true,
+  "license": "MIT",
+  "description": "MP4 書き出し用の道具（npm install で入る）",
+  "scripts": {
+    "export": "node tools/export.mjs",
+    "validate": "node tools/validate.mjs",
+    "audio": "node tools/audio_check.mjs",
+    "test": "node tools/sync_kits.mjs --check && node --test tests/kits.test.mjs tests/scene.test.mjs tests/catalog.test.mjs tests/palette.test.mjs tests/complete.test.mjs tests/sound.test.mjs tests/beat_detect.test.mjs tests/motion_kit.test.mjs tests/works_index.test.mjs tests/add_lib.test.mjs tests/text_paths.test.mjs",
+    "test:browser": "node tests/run_browser.mjs",
+    "test:all": "npm test && node tests/run_browser.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "opentype.js": "2.0.0",
+    "puppeteer-core": "^25.16.0",
+    "wawoff2": "2.0.1"
+  },
+  "allowScripts": {
+    "ffmpeg-static@5.3.0": true
+  }
+}

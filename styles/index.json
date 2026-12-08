@@ -1,0 +1,204 @@
+{
+  "categories": [
+    {
+      "id": "shape-typography",
+      "name": "図形・文字・構図",
+      "summary": "形と文字の組み合わせで見せる",
+      "file": "shape-typography.json"
+    },
+    {
+      "id": "illustration-texture",
+      "name": "イラスト・素材・質感",
+      "summary": "絵や写真の手触りで見せる",
+      "file": "illustration-texture.json"
+    },
+    {
+      "id": "light-worldview",
+      "name": "光・装飾・世界観",
+      "summary": "光や飾りで不思議な世界を見せる",
+      "file": "light-worldview.json"
+    }
+  ],
+  "styles": [
+    {
+      "id": "bauhaus",
+      "name": "バウハウス",
+      "summary": "丸・三角・四角が集まって画面ができる"
+    },
+    {
+      "id": "swiss-style",
+      "name": "スイス・スタイル",
+      "summary": "文字と線がきれいにそろって動く"
+    },
+    {
+      "id": "minimalism",
+      "name": "ミニマリズム",
+      "summary": "少ない形と広い余白で静かに見せる"
+    },
+    {
+      "id": "de-stijl",
+      "name": "デ・ステイル",
+      "summary": "縦横の線と色の四角が組み替わる"
+    },
+    {
+      "id": "suprematism",
+      "name": "シュプレマティズム",
+      "summary": "色の形が浮かびながら重なり合う"
+    },
+    {
+      "id": "constructivism",
+      "name": "ロシア構成主義",
+      "summary": "太い文字と斜めの形が力強く飛び出す"
+    },
+    {
+      "id": "memphis",
+      "name": "メンフィスデザイン",
+      "summary": "カラフルな形が跳ねてにぎやかに動く"
+    },
+    {
+      "id": "mid-century-modern",
+      "name": "ミッドセンチュリー・モダン",
+      "summary": "やわらかな形が軽やかに組み替わる"
+    },
+    {
+      "id": "new-wave",
+      "name": "ニュー・ウェーブ・デザイン",
+      "summary": "文字が自由に広がって重なり合う"
+    },
+    {
+      "id": "deconstructivism",
+      "name": "デコンストラクティビズム",
+      "summary": "文字や画面が割れて別の形に組み直る"
+    },
+    {
+      "id": "op-art",
+      "name": "オプ・アート",
+      "summary": "くり返す模様が回って不思議に見える"
+    },
+    {
+      "id": "maximalism",
+      "name": "マキシマリズム",
+      "summary": "色も形も文字もいっぱいに広がる"
+    },
+    {
+      "id": "flat-design",
+      "name": "フラットデザイン",
+      "summary": "すっきりした色の形が次々に変わる"
+    },
+    {
+      "id": "corporate-memphis",
+      "name": "コーポレート・メンフィス",
+      "summary": "人と形が大きくのびのびと動く"
+    },
+    {
+      "id": "isometric",
+      "name": "アイソメトリック",
+      "summary": "立体の部品が集まって街や物になる"
+    },
+    {
+      "id": "claymorphism",
+      "name": "クレイモーフィズム",
+      "summary": "丸い形が粘土のようにぷにっと弾む"
+    },
+    {
+      "id": "pixel-art",
+      "name": "ピクセルアート",
+      "summary": "小さな四角が集まって少しずつ動く"
+    },
+    {
+      "id": "ligne-claire",
+      "name": "リーニュ・クレール",
+      "summary": "くっきりした線と色で絵が動き出す"
+    },
+    {
+      "id": "collage",
+      "name": "コラージュ",
+      "summary": "紙や写真を切って貼ったように動く"
+    },
+    {
+      "id": "risograph",
+      "name": "リゾグラフ",
+      "summary": "色が重なって紙に刷ったように見える"
+    },
+    {
+      "id": "halftone",
+      "name": "ハーフトーン",
+      "summary": "小さな点が広がって絵が現れる"
+    },
+    {
+      "id": "duotone",
+      "name": "デュオトーン",
+      "summary": "二つの色で写真や形を大胆に見せる"
+    },
+    {
+      "id": "pop-art",
+      "name": "ポップアート",
+      "summary": "強い色と吹き出しが元気に飛び出す"
+    },
+    {
+      "id": "grunge",
+      "name": "グランジデザイン",
+      "summary": "かすれた文字や傷が少しずつ現れる"
+    },
+    {
+      "id": "liquid",
+      "name": "リキッド・デザイン",
+      "summary": "形がとろけて混ざりながら変わる"
+    },
+    {
+      "id": "glassmorphism",
+      "name": "グラスモーフィズム",
+      "summary": "透ける板が重なって光を映す"
+    },
+    {
+      "id": "aurora",
+      "name": "オーロラUI",
+      "summary": "やわらかな光の帯がゆっくり流れる"
+    },
+    {
+      "id": "ethereal",
+      "name": "エセリアルアステティクス",
+      "summary": "淡い色と霞がふわりと漂う"
+    },
+    {
+      "id": "art-deco",
+      "name": "アール・デコ",
+      "summary": "左右にそろう飾りが華やかに広がる"
+    },
+    {
+      "id": "art-nouveau",
+      "name": "アール・ヌーヴォー",
+      "summary": "花やつるのような曲線が伸びていく"
+    },
+    {
+      "id": "psychedelic",
+      "name": "サイケデリック・アート",
+      "summary": "色と模様がうねって不思議に変わる"
+    },
+    {
+      "id": "acid-graphics",
+      "name": "アシッド・グラフィックス",
+      "summary": "文字がぐにゃりとねじれて飛び出す"
+    },
+    {
+      "id": "glitch",
+      "name": "グリッチアート",
+      "summary": "色や画面がずれて途切れながら動く"
+    },
+    {
+      "id": "y2k",
+      "name": "Y2K",
+      "summary": "光る文字や物がきらりと回る"
+    },
+    {
+      "id": "synthwave",
+      "name": "シンセウェイヴ",
+      "summary": "暗い空間を鮮やかな光が走る"
+    },
+    {
+      "id": "surrealism",
+      "name": "シュールレアリズム",
+      "summary": "物が姿を変えて不思議な世界を作る"
+    }
+  ]
+}

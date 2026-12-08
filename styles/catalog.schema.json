@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {"$ref":"#/$defs/category"},
+    {"$ref":"#/$defs/index"},
+    {"$ref":"#/$defs/motions"},
+    {"$ref":"#/$defs/palettes"}
+  ],
+  "$defs": {
+    "id": {"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$","description":"idは英小文字のスラッグ（例：bauhaus、color-shift）にしてください"},
+    "label": {"type":"string","minLength":1},
+    "summary": {"type":"string","minLength":1,"maxLength":30},
+    "brief": {"type":"object","required":["id","name","summary"],"additionalProperties":false,"properties":{
+      "id":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/label"},"summary":{"$ref":"#/$defs/summary"}
+    }},
+    "style": {"type":"object","required":["id","name","summary","visual","presets","suggested_motions","suggested_music"],"additionalProperties":false,"properties":{
+      "id":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/label"},"summary":{"$ref":"#/$defs/summary"},"visual":{"$ref":"#/$defs/label"},
+      "presets":{"type":"object","required":["palette","easing","typography"],"additionalProperties":false,"properties":{
+        "palette":{"type":"array","minItems":3,"maxItems":5,"uniqueItems":true,"items":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$","description":"配色例は#112233のような6桁のHEXにしてください"}},
+        "easing":{"$ref":"#/$defs/label"},"typography":{"$ref":"#/$defs/label"}
+      }},
+      "suggested_motions":{"type":"array","minItems":2,"maxItems":3,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},
+      "suggested_music":{"type":"array","minItems":2,"maxItems":4,"uniqueItems":true,"items":{"$ref":"#/$defs/id"},"description":"見た目に合う曲のスタイル（sound_kit.js の SoundKit.styles のid）"}
+    }},
+    "category": {"type":"object","required":["category","styles"],"additionalProperties":false,"properties":{
+      "category":{"type":"string","enum":["shape-typography","illustration-texture","light-worldview"]},
+      "styles":{"type":"array","minItems":12,"maxItems":12,"items":{"$ref":"#/$defs/style"}}
+    }},
+    "index": {"type":"object","required":["categories","styles"],"additionalProperties":false,"properties":{
+      "categories":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"object","required":["id","name","summary","file"],"additionalProperties":false,"properties":{
+        "id":{"type":"string","enum":["shape-typography","illustration-texture","light-worldview"]},"name":{"$ref":"#/$defs/label"},"summary":{"$ref":"#/$defs/summary"},
+        "file":{"type":"string","enum":["shape-typography.json","illustration-texture.json","light-worldview.json"]}
+      }}},
+      "styles":{"type":"array","minItems":36,"maxItems":36,"items":{"$ref":"#/$defs/brief"}}
+    }},
+    "color": {"type":"string","pattern":"^#[0-9A-Fa-f]{6}$","description":"色は#112233のような6桁のHEXにしてください"},
+    "palettes": {"type":"object","required":["palettes"],"additionalProperties":false,"properties":{
+      "palettes":{"type":"array","minItems":27,"maxItems":45,"items":{"type":"object","required":["id","name","summary","tone","hue","colors"],"additionalProperties":false,"properties":{
+        "muted":{"type":"boolean","description":"くすみ見本はtrueにしてください（基本の見本には書かない）"},
+        "id":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/label"},"summary":{"$ref":"#/$defs/summary"},
+        "tone":{"type":"string","enum":["dark","mid","light"]},
+        "hue":{"type":"string","enum":["red","orange","yellow","green","cyan","blue","purple","pink","neutral"]},
+        "colors":{"type":"object","required":["background","foreground","main","sub","point"],"additionalProperties":false,"properties":{
+          "background":{"$ref":"#/$defs/color"},"foreground":{"$ref":"#/$defs/color"},"main":{"$ref":"#/$defs/color"},"sub":{"$ref":"#/$defs/color"},"point":{"$ref":"#/$defs/color"}
+        }}
+      }}}
+    }},
+    "motions": {"type":"object","required":["motions"],"additionalProperties":false,"properties":{
+      "motions":{"type":"array","minItems":10,"maxItems":15,"items":{"type":"object","required":["id","name","summary","implementation_hint"],"additionalProperties":false,"properties":{
+        "id":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/label"},"summary":{"$ref":"#/$defs/summary"},"implementation_hint":{"$ref":"#/$defs/label"}
+      }}}
+    }}
+  }
+}

@@ -1,0 +1,729 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "width",
+    "height",
+    "fps",
+    "duration",
+    "fonts",
+    "text",
+    "colors",
+    "style",
+    "images"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "width": {
+      "type": "integer",
+      "minimum": 2,
+      "multipleOf": 2
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 2,
+      "multipleOf": 2
+    },
+    "fps": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "duration": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "fonts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Noto Sans JP": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "enum": [
+              400,
+              700,
+              900
+            ]
+          }
+        },
+        "Teko": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "enum": [
+              500,
+              600,
+              700
+            ]
+          }
+        },
+        "Mochiy Pop One": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "enum": [
+              400
+            ]
+          }
+        },
+        "Zen Old Mincho": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "enum": [
+              400,
+              700,
+              900
+            ]
+          }
+        },
+        "Zen Maru Gothic": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "enum": [
+              400,
+              700,
+              900
+            ]
+          }
+        },
+        "Dela Gothic One": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "enum": [
+              400
+            ]
+          }
+        },
+        "Klee One": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "enum": [
+              400,
+              600
+            ]
+          }
+        },
+        "Montserrat": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "enum": [
+              400,
+              700,
+              900
+            ]
+          }
+        },
+        "Bebas Neue": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "enum": [
+              400
+            ]
+          }
+        },
+        "Bangers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "enum": [
+              400
+            ]
+          }
+        },
+        "Playfair Display": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "enum": [
+              400,
+              700
+            ]
+          }
+        },
+        "Space Mono": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "enum": [
+              400,
+              700
+            ]
+          }
+        }
+      }
+    },
+    "text": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      },
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "timeSuffix": {
+          "type": "string",
+          "description": "ひな形の見本の描画（経過秒の表示）だけが使う。作品で使わなければ消してよい"
+        }
+      }
+    },
+    "colors": {
+      "type": "object",
+      "required": [
+        "background",
+        "foreground"
+      ],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+        "description": "色は#111または#112233の形にしてください"
+      }
+    },
+    "style": {
+      "type": "object",
+      "required": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fontFamily": {
+          "type": "string",
+          "enum": [
+            "Noto Sans JP",
+            "Teko",
+            "Mochiy Pop One",
+            "Zen Old Mincho",
+            "Zen Maru Gothic",
+            "Dela Gothic One",
+            "Klee One",
+            "Montserrat",
+            "Bebas Neue",
+            "Bangers",
+            "Playfair Display",
+            "Space Mono"
+          ]
+        },
+        "fontWeight": {
+          "type": "integer",
+          "enum": [
+            400,
+            500,
+            600,
+            700,
+            900
+          ]
+        },
+        "fontSize": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "timeOffset": {
+          "type": "number",
+          "description": "ひな形の見本の描画（経過秒の表示）だけが使う。作品で使わなければ消してよい"
+        }
+      }
+    },
+    "images": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^assets/(?!.*(?:\\.\\.|[\\\\:])).+$",
+        "description": "素材は作品内のassets/から始まるパスにしてください（..やバックスラッシュは使えません）"
+      }
+    },
+    "motionBlur": {
+      "type": "object",
+      "description": "モーションブラー（速い動きのぶれ）。書き出しと snapshot でだけかかる（ダブルクリックの再生ではかからない）。書き出しは samples 倍ほど時間がかかる",
+      "additionalProperties": false,
+      "properties": {
+        "samples": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 32,
+          "description": "1コマを何回描いて重ねるか（初期値 8）。多いほどなめらかで、書き出しが遅くなる"
+        },
+        "shutter": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "1コマのうちシャッターが開いている割合（初期値 0.5。映画の標準）。大きいほど長くぶれる"
+        }
+      }
+    },
+    "timeline": {
+      "type": "object",
+      "description": "場面の区切りなどの秒（任意）。名前ごとに秒、または秒の一覧を書く。例：{\"scenes\": [0, 4, 8], \"logo\": 9.5}",
+      "additionalProperties": {
+        "description": "秒は0以上の数、または0以上の数の一覧にしてください",
+        "oneOf": [
+          { "type": "number", "minimum": 0 },
+          { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0 } }
+        ]
+      }
+    },
+    "design": {
+      "type": "object",
+      "required": [
+        "style",
+        "motion"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "style": {
+          "description": "1つのスタイルid（自由指定はcustom）、または掛け合わせる2つのスタイルidの一覧",
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": [
+                "bauhaus",
+                "swiss-style",
+                "minimalism",
+                "de-stijl",
+                "suprematism",
+                "constructivism",
+                "memphis",
+                "mid-century-modern",
+                "new-wave",
+                "deconstructivism",
+                "op-art",
+                "maximalism",
+                "flat-design",
+                "corporate-memphis",
+                "isometric",
+                "claymorphism",
+                "pixel-art",
+                "ligne-claire",
+                "collage",
+                "risograph",
+                "halftone",
+                "duotone",
+                "pop-art",
+                "grunge",
+                "liquid",
+                "glassmorphism",
+                "aurora",
+                "ethereal",
+                "art-deco",
+                "art-nouveau",
+                "psychedelic",
+                "acid-graphics",
+                "glitch",
+                "y2k",
+                "synthwave",
+                "surrealism",
+                "custom"
+              ]
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/styleId"
+              }
+            }
+          ]
+        },
+        "motion": {
+          "type": "string",
+          "enum": [
+            "rotate",
+            "assemble",
+            "disassemble",
+            "stretch",
+            "bounce",
+            "float",
+            "draw",
+            "melt",
+            "flow",
+            "color-shift",
+            "step",
+            "swap",
+            "depth",
+            "custom"
+          ]
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-G][#b]?(m|min|minor|maj|major)?$",
+          "description": "調は C・F#・Am・Bb のように書いてください"
+        },
+        "master": {
+          "type": "number",
+          "minimum": -24,
+          "maximum": 6
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "files": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "音の名前は英小文字・数字・_ にしてください"
+          }
+        },
+        "music": {
+          "oneOf": [
+            {
+              "type": "object",
+              "$ref": "#/$defs/music"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/music"
+              }
+            }
+          ],
+          "description": "music は曲1つの設定か、その一覧にしてください"
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cue"
+          }
+        }
+      }
+    },
+    "textPaths": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "font",
+          "weight",
+          "size"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "font": {
+            "type": "string",
+            "enum": [
+              "Noto Sans JP",
+              "Teko",
+              "Mochiy Pop One",
+              "Zen Old Mincho",
+              "Zen Maru Gothic",
+              "Dela Gothic One",
+              "Klee One",
+              "Montserrat",
+              "Bebas Neue",
+              "Bangers",
+              "Playfair Display",
+              "Space Mono"
+            ]
+          },
+          "weight": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "letterSpacing": {
+            "type": "number"
+          },
+          "lineHeight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "styleId": {
+      "type": "string",
+      "enum": [
+        "bauhaus",
+        "swiss-style",
+        "minimalism",
+        "de-stijl",
+        "suprematism",
+        "constructivism",
+        "memphis",
+        "mid-century-modern",
+        "new-wave",
+        "deconstructivism",
+        "op-art",
+        "maximalism",
+        "flat-design",
+        "corporate-memphis",
+        "isometric",
+        "claymorphism",
+        "pixel-art",
+        "ligne-claire",
+        "collage",
+        "risograph",
+        "halftone",
+        "duotone",
+        "pop-art",
+        "grunge",
+        "liquid",
+        "glassmorphism",
+        "aurora",
+        "ethereal",
+        "art-deco",
+        "art-nouveau",
+        "psychedelic",
+        "acid-graphics",
+        "glitch",
+        "y2k",
+        "synthwave",
+        "surrealism"
+      ]
+    },
+    "music": {
+      "type": "object",
+      "description": "曲は style（自動で作る）か file（用意した曲）のどちらか",
+      "additionalProperties": false,
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "corporate",
+            "pop",
+            "lofi",
+            "house",
+            "cinematic",
+            "ambient",
+            "future",
+            "funk",
+            "chiptune",
+            "trap",
+            "tech",
+            "acoustic"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "a",
+            "b",
+            "c"
+          ],
+          "description": "曲の型（スタイルごとに3つ）。書かなければスタイルの基本の曲。型の一覧は docs/sound.md"
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$",
+          "description": "tools/video_to_js.mjs で js にした音の名前（英小文字・数字・_）"
+        },
+        "from": {
+          "type": "number",
+          "minimum": 0
+        },
+        "to": {
+          "type": "number",
+          "minimum": 0
+        },
+        "offset": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fadeIn": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fadeOut": {
+          "type": "number",
+          "minimum": 0
+        },
+        "vol": {
+          "type": "number"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "bpm": {
+          "type": "number",
+          "minimum": 40
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[A-G][#b]?(m|min|minor|maj|major)?$",
+          "description": "調は C・F#・Am・Bb のように書いてください"
+        },
+        "hits": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "end": {
+          "type": "string",
+          "enum": [
+            "ring",
+            "fade",
+            "cut"
+          ]
+        },
+        "fade": {
+          "type": "number",
+          "minimum": 0
+        },
+        "swing": {
+          "type": "number",
+          "minimum": 0
+        },
+        "chordBars": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "progression": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[b#]?(VII|VI|V|IV|III|II|I|vii|vi|v|iv|iii|ii|i)(maj9|maj7|add9|sus2|sus4|dim|aug|°|\\+|9|7|6)?$",
+            "description": "和音はローマ数字で書いてください（例：I・vi7・IVmaj7・bVII）"
+          }
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "energy"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "type": "number",
+                "minimum": 0
+              },
+              "energy": {
+                "type": "integer",
+                "enum": [
+                  -1,
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "cue": {
+      "type": "object",
+      "required": [
+        "t"
+      ],
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "array"
+          }
+        ],
+        "description": "効果音のオプションは文字・数値・真偽・一覧にしてください"
+      },
+      "properties": {
+        "t": {
+          "type": "number",
+          "minimum": 0
+        },
+        "sfx": {
+          "type": "string",
+          "enum": [
+            "whoosh",
+            "swipe",
+            "impact",
+            "riser",
+            "reverse",
+            "downlifter",
+            "subDrop",
+            "pop",
+            "drop",
+            "click",
+            "tick",
+            "type",
+            "ding",
+            "chime",
+            "notify",
+            "success",
+            "error",
+            "sparkle",
+            "kira",
+            "glitch",
+            "stamp",
+            "shutter",
+            "paper",
+            "slide",
+            "boing",
+            "logo",
+            "drum",
+            "note",
+            "chord"
+          ]
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$",
+          "description": "音の名前は英小文字・数字・_ にしてください"
+        },
+        "vol": {
+          "type": "number"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
