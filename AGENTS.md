@@ -28,7 +28,7 @@
 
 - 文言修正：docs/edit.md。スキル：.claude/skills/edit_text/SKILL.md
 - 色・書体・尺・素材変更：docs/edit.md。スキル：.claude/skills/edit_style/SKILL.md
-- 新規作品：まずdocs/create_hearing.md（聞き取り〜注文書）。表現方法を検討するときはdocs/expression_proposals.md（要件に合う場合だけ形の変化・手描き・立体などを、見た目の言葉で提案。ひな形は方式を決めてから選ぶ）。HTML制作の承認後にdocs/create.mdとdocs/motion.md（動きの部品）。スキル：.claude/skills/create_scene/SKILL.md
+- 新規作品：まずdocs/create_hearing.md（聞き取り〜注文書）。任された演出は題材から設計する。抽選は明示希望時のみ。表現方法を検討するときはdocs/expression_proposals.md（要件に合う場合だけ形の変化・手描き・立体などを、見た目の言葉で提案。ひな形は方式を決めてから選ぶ）。HTML制作の承認後にdocs/create.mdとdocs/motion.md（動きの部品）。スキル：.claude/skills/create_scene/SKILL.md
 - 既存作品への場面追加・設定にない演出：docs/create.md（動きはdocs/motion.mdの「古い作品」も）。
 - 形そのものが変わる動き（くっつく・ちぎれる・くり抜き・形から形への変形）・手描きの線：docs/motion.mdの「形が変わる動き・手描きの線」。2次元・3次元のゆらぎ（流れ・輪郭のうねり）：docs/motion.mdの「乱数・ゆらぎ」。文字を線で描く・輪郭に分ける・手描きや変形にする：docs/motion.mdの「文字をパスにする」（scene.jsonのtextPaths）。ライブラリはlibs/から`node tools/add_lib.mjs`で作品に入れる。
 - Three.js・3D の作品：docs/threejs.md（新規作成の承認後、docs/create.md と一緒に読む）。実写の地面に3Dを立たせるときは同じ文書の10.（追跡は tools/track_plane.py）。

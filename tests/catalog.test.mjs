@@ -38,7 +38,7 @@ test('説明超過・空説明・不正色・参照切れ・重複・一覧不�
     assert.throws(()=>validateCatalog(dir),pattern);
   }
 }));
-test('おまかせは全候補を選べ、カテゴリ・スタイル・推奨動き・推奨曲の範囲を守る',()=>{
+test('抽選は全候補を選べ、カテゴリ・スタイル・推奨動き・推奨曲の範囲を守る',()=>{
   for(let c=0;c<3;c++) {
     const category=choose('category',undefined,undefined,()=>c).category;
     const catalog=readCatalogFile(`${category}.json`);

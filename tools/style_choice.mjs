@@ -1,10 +1,10 @@
-// AIが会話の「おまかせ」を処理する。作品の描画中には使わない。
+// AIが会話の「抽選」を処理する。作品の描画中には使わない。
 import { randomInt } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { categoryIds, readCatalogFile, soundStyles } from './catalog.mjs';
 export function pick(list, draw = randomInt) {
-  if (!list.length) throw new Error('おまかせ：選べる候補がありません');
+  if (!list.length) throw new Error('抽選：選べる候補がありません');
   return list[draw(list.length)];
 }
 export function choose(stage, category, style, draw = randomInt) {
@@ -43,7 +43,7 @@ export function choose(stage, category, style, draw = randomInt) {
     const chosen=pick(options,draw);
     return {stage,category,style,motion:chosen.id,name:chosen.name,summary:chosen.summary};
   }
-  throw new Error('おまかせ：category・style・motion・musicのいずれかを指定してください');
+  throw new Error('抽選：category・style・motion・musicのいずれかを指定してください');
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
   try { console.log(JSON.stringify(choose(...process.argv.slice(2)),null,2)); }

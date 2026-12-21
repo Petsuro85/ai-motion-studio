@@ -1,5 +1,6 @@
 // 作品の index.html から、指定した秒のコマを画像にする（Windows / Mac / Linux 共通）
-// 使い方（motion_graphics_template フォルダで）：node tools/snapshot.mjs <作品フォルダ名> [秒 秒 …] [--compare]
+// 使い方（motion_graphics_template フォルダで）：node tools/snapshot.mjs <作品フォルダ名> [秒 秒 …] [--around=N] [--compare]
+//   --around=N：指定した秒とその前後Nコマ離れた時点を撮る。範囲外と重複は省く。
 //   秒を省くと、最初・1/4・半分・3/4・最後の5コマ。秒はいちばん近いコマの区切り（n / fps 秒）にそろえる
 //   <作品>/review/frames/t_002.50.png（1コマずつ・実寸）と sheet.png（全コマを並べた一覧・秒入り）ができる。前回のコマ画像は消える
 //   --compare：書き出した MP4 の同じコマと比べ、ずれ（コマの番号ちがい）がないか確かめる（MP4 の書き出し後に使う）
@@ -12,6 +13,10 @@ import { latestExportPath } from "./export_paths.mjs";
 
 const args = process.argv.slice(2);
 const [name, ...rest] = args.filter((a) => !a.startsWith("--"));
+const around = args.filter((a) => a.startsWith("--around"));
+const step = around.length ? Number(around[0].split("=")[1]) : 0;
+if (around.length && (around.length > 1 || !/^--around=[1-9]\d*$/.test(around[0]) || !Number.isSafeInteger(step) || !rest.length))
+  fail("見せ場の秒と前後の間隔を指定してください（例：2.5 --around=3、間隔は正の整数で1回だけ）");
 const compare = args.includes("--compare");
 const { browser, page, info, dir } = await openWork(name, { plain: args.includes("--plain") });
 if (info.missing.length) console.log("注意：仮の表示になっている画像：" + info.missing.join("、"));
@@ -19,7 +24,10 @@ if (info.missing.length) console.log("注意：仮の表示になっている画
 const total = Math.round(info.dur * info.fps);
 const asked = rest.length ? rest.map(Number) : [0, 0.25, 0.5, 0.75, 1].map((r) => r * info.dur);
 if (asked.some((t) => !(t >= 0 && t <= info.dur))) fail(`秒は 0〜${info.dur} の数で指定してください`);
-const frameNo = [...new Set(asked.map((t) => Math.min(total - 1, Math.round(t * info.fps))))];
+const centers = asked.map((t) => Math.min(total - 1, Math.round(t * info.fps)));
+const frameNo = [...new Set(step
+  ? centers.flatMap((n) => [n - step, n, n + step]).filter((n) => n >= 0 && n < total).sort((a, b) => a - b)
+  : centers)];
 if (args.includes("--plain")) {   // 描くだけ（エラーは openWork の pageerror で止まる）
   for (const n of frameNo) {
     try { await page.evaluate((t) => window.__motion.renderAt(t), n / info.fps); }
