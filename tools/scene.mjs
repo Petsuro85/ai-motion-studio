@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readVisual } from './visual.mjs';
 import { checkSchema } from './schema.mjs';
 import { createRequire } from 'node:module';
 import { checkTextPaths, staleTextPaths } from './text_paths.mjs';
@@ -53,6 +54,16 @@ export function prepareScene(dir, { textPaths = true } = {}) {
     const frames = data.duration * data.fps;
     if (Math.abs(frames - Math.round(frames)) >= 1e-6) errors.push('scene.duration：尺×コマ数が整数になる秒数にしてください');
     if (!data.fonts[data.style.fontFamily]?.includes(data.style.fontWeight)) errors.push('scene.style.fontWeight：指定の書体と太さをfontsにも登録してください');
+    readVisual(dir, data);
+    const seen = new Set();
+    for (const [i, item] of (data.intent || []).entries()) {
+      const label = 'scene.intent[' + i + ']';
+      if ((item.kind === 'mark') !== (item.id !== undefined)) errors.push(label + '：mark のときだけ id を必ず指定してください');
+      if (item.at >= data.duration) errors.push(label + '：予定秒は動画の終わりより前にしてください');
+      const key = item.kind + ':' + (item.id ?? '');
+      if (seen.has(key)) errors.push(label + '：同じ検査が重複しています');
+      seen.add(key);
+    }
     if (data.audio) errors.push(...checkAudio(data.audio, data.duration));
     if (data.audio?.score) {
       const kit = join(dir, 'sound_kit.js');

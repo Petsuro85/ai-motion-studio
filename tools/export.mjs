@@ -8,6 +8,7 @@ import { openWork, openPage, findFfmpeg, run, fail, onFail } from "./lib.mjs";
 import { prepareScene } from "./scene.mjs";
 import { exportFilename } from "./export_paths.mjs";
 
+import { checkIntent } from "./intent.mjs";
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? Number(args[i + 1]) : d; };
 const name = args.find((a, i) => !a.startsWith("--") && !String(args[i - 1]).startsWith("--"));
@@ -18,6 +19,8 @@ if (JOBS !== null && !(Number.isInteger(JOBS) && JOBS >= 1 && JOBS <= 16)) fail(
 const FF = findFfmpeg();
 const { browser, page, info, dir, scene } = await openWork(name);
 const FPS = info.fps;
+try { await checkIntent({ page, info, scene, dir, strict: args.includes("--strict") }); }
+catch (e) { fail(e.message); }
 if (info.missing.length) console.log("注意：仮の表示のまま書き出します（読み込めなかった画像）：" + info.missing.join("、") + "\n  承認時に仮の表示のままでよいと記録されているか、作品の README を確かめてください");
 const outDir = join(dir, "export"); mkdirSync(outDir, { recursive: true });
 // MP4 は仮の名前で作り、うまくいったときだけ正式な名前にする（失敗しても前回の完成版が残る）

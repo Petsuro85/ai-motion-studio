@@ -11,14 +11,18 @@ import { join } from "node:path";
 import { openWork, findFfmpeg, run, fail } from "./lib.mjs";
 import { latestExportPath } from "./export_paths.mjs";
 
+import { checkIntent } from "./intent.mjs";
 const args = process.argv.slice(2);
 const [name, ...rest] = args.filter((a) => !a.startsWith("--"));
 const around = args.filter((a) => a.startsWith("--around"));
 const step = around.length ? Number(around[0].split("=")[1]) : 0;
 if (around.length && (around.length > 1 || !/^--around=[1-9]\d*$/.test(around[0]) || !Number.isSafeInteger(step) || !rest.length))
   fail("見せ場の秒と前後の間隔を指定してください（例：2.5 --around=3、間隔は正の整数で1回だけ）");
+if (args.includes("--plain") && args.includes("--strict")) fail("--strict と --plain は同時に使えません。画素検査と通常再生の確認を別々に実行してください");
 const compare = args.includes("--compare");
-const { browser, page, info, dir } = await openWork(name, { plain: args.includes("--plain") });
+const { browser, page, info, dir, scene } = await openWork(name, { plain: args.includes("--plain") });
+try { await checkIntent({ page, info, scene, dir, strict: args.includes("--strict"), plain: args.includes("--plain") }); }
+catch (e) { fail(e.message); }
 if (info.missing.length) console.log("注意：仮の表示になっている画像：" + info.missing.join("、"));
 // 指定した秒は、MP4 のコマの区切り（n / fps 秒）にそろえる。HTML も MP4 も同じ時刻で比べるため
 const total = Math.round(info.dur * info.fps);
