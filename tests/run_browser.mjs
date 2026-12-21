@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { root } from '../tools/scene.mjs';
 import { findChrome, findFfmpeg } from '../tools/lib.mjs';
 
-const TESTS = ['snapshot_around', 'render_equivalence', 'render_3d', 'transitions_browser', 'export_integration', 'export_parallel', 'works_index_browser', 'shape_kit_browser', 'noise_morph_browser', 'text_paths_browser'];
+const TESTS = ['music_browser', 'snapshot_around', 'render_equivalence', 'render_3d', 'transitions_browser', 'export_integration', 'export_parallel', 'works_index_browser', 'shape_kit_browser', 'noise_morph_browser', 'text_paths_browser'];
 
 // 先に道具がそろっているかを確かめる（なければ、どのテストも動かない）
 let chrome;

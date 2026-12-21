@@ -976,7 +976,8 @@ function plan(opts = {}) {
   }
   const sections = sec.map((s) => ({ ...s, bar: Math.max(0, Math.round((s.at - from) / bar)) })).sort((a, b) => a.bar - b.bar)
     .map((s) => ({ bar: s.bar, at: +(from + s.bar * bar).toFixed(4), want: s.at, energy: clamp(Math.round(s.energy ?? 2), -1, 3) }));
-  const energyAtBar = (b) => { let e = sections[0]?.energy ?? 2; for (const s of sections) if (s.bar <= b) e = s.energy; return e; };
+  if (sections[0]?.bar > 0) sections.unshift({ bar: 0, at: from, want: from, energy: 2 });
+  const energyAtBar = (b) => { let e = 2; for (const s of sections) if (s.bar <= b) e = s.energy; return e; };
   // 和音（小節ごと）
   const prog = opts.progression || st.prog, cb = opts.chordBars || st.chordBars || 1;
   const chords = []; let prev = null;
@@ -986,7 +987,7 @@ function plan(opts = {}) {
     chords.push({ bar: b, at: from + b * bar, sym, root: c.root, iv: c.iv, notes: v, bass: bassNote(c.root) });
   }
   const P = {
-    _isPlan: true, style, type, typeId, st, name: st.name, from, to, end, endAt, key: key.name, keyInfo: key, bpm, beat, bar, step, nBars, playBars, sections, chords, hits: hitReport,
+    _isPlan: true, style, type, typeId, st, name: st.name, from, to, end, endAt, key: key.name, keyInfo: key, bpm, beat, bar, step, nBars, playBars, chordBars: cb, sections, chords, hits: hitReport,
     vol: opts.vol ?? 0, seed: opts.seed ?? 1, fade: opts.fade, swing: opts.swing ?? st.swing ?? 0, opts,
     energyAtBar, energyAt: (t) => energyAtBar(Math.floor((t - from) / bar)),
     beatAt: (n) => from + n * beat, barAt: (n) => from + n * bar,
@@ -1454,6 +1455,23 @@ function create(ac, t0 = 0, opts = {}) {
       const crackle = cached("crackle", () => newBuf(K, 6, (L, R, sr2, n) => { const rc = rngOf(77), lpf = Biquad("lowpass", 3000, 0.7, sr2); let hiss = 0; for (let i = 0; i < n; i++) { hiss = lpf.run(rc() * 2 - 1) * 0.02; const c = rc() < 0.0004 ? (rc() - 0.5) * 0.9 : 0; L[i] = hiss + c; R[i] = hiss + (rc() < 0.0002 ? (rc() - 0.5) * 0.7 : 0); } }));
       const cs = ac.createBufferSource(); cs.buffer = crackle; cs.loop = true; const cg = ac.createGain(); cg.gain.value = dB(-16); cs.connect(cg); cg.connect(songBus); cs.start(T(P.from)); cs.stop(T(Math.max(P.to, P.endAt + 2)));
     }
+    // 曲単位で残響・ノイズも止める。同じ小節に丸めた指定は最後の値が有効。
+    if (P.sections.some(s => s.energy < 0)) {
+      const gate = ac.createGain();
+      head.connect(gate);
+      head = gate;
+      let silent = false;
+      for (const bar of new Set(P.sections.map(s => s.bar))) {
+        const next = P.energyAtBar(bar) < 0;
+        if (next === silent || bar > P.playBars) continue;
+        const at = T(P.barAt(bar));
+        if (next && bar > 0) {
+          gate.gain.setValueAtTime(1, at - 0.01);
+          gate.gain.linearRampToValueAtTime(0, at);
+        } else gate.gain.setValueAtTime(next ? 0 : 1, at);
+        silent = next;
+      }
+    }
     head.connect(K.music);
     // 楽器ごとのまとまり。pump：キックに合わせて伴奏が息をする
     const pump = ac.createGain(); pump.connect(songBus);
@@ -1508,8 +1526,8 @@ function create(ac, t0 = 0, opts = {}) {
     let prevBass = null;
     for (let b = 0; b < P.playBars; b++) {
       const e = P.energyAtBar(b); if (e < 0) continue;
-      const ch = P.chords[b], first = b === 0 || P.chords[b - 1].sym !== ch.sym || P.energyAtBar(b - 1) < 0 || (b % (st.chordBars || 1) === 0);
-      const barAbs = T(P.from + b * P.bar), cb = st.chordBars || 1;
+      const ch = P.chords[b], first = b === 0 || P.chords[b - 1].sym !== ch.sym || P.energyAtBar(b - 1) < 0 || (b % P.chordBars === 0);
+      const barAbs = T(P.from + b * P.bar), cb = P.chordBars;
       for (const [name, pt] of Object.entries(parts)) {
         if (e < (pt.e ?? 0) || (pt.max !== undefined && e > pt.max)) continue;
         if (pt.drum) {
@@ -1532,7 +1550,9 @@ function create(ac, t0 = 0, opts = {}) {
           }
         } else if (name === "pad") {
           if (!first) continue;
-          const len = Math.min(cb, P.playBars - b) * P.bar;
+          let bars = Math.min(cb - b % cb, P.playBars - b);
+          for (let j = 1; j < bars; j++) if (P.energyAtBar(b + j) < 0) bars = j;
+          const len = bars * P.bar;
           ch.notes.forEach((m) => INST[pt.inst](vols.pad, barAbs, m, len * 0.98, 1, { energy: e, cutoff: pt.cutoff }));
         } else if (name === "chords") {
           const pat = pickPat(pt.pat, e);

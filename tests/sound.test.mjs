@@ -147,3 +147,11 @@ test('scene.json の audio：型は style と一緒にだけ書ける', () => {
   assert.match(checkAudio({ files: ['bgm'], music: { file: 'bgm', type: 'a', to: 5 } }, 12).join('\n'), /style（自動で作る曲）と一緒に/);
   assert.match(checkSchema({ ...base, audio: { music: { style: 'pop', type: 'd', from: 0, to: 5 } } }, schema, 'scene').join(), /から選んでください/);
 });
+
+test('途中から無音を指定しても冒頭の演奏を消さない', () => {
+  const p = SoundKit.plan({style:'corporate', bpm:120, to:8, end:'cut', sections:[{at:6,energy:-1}]});
+  assert.equal(p.energyAt(0), 2);
+  assert.equal(p.energyAt(6), -1);
+  assert.ok(p.kicks().every(t => t < 6));
+  assert.ok(p.kicks().length);
+});
