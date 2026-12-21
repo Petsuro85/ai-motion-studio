@@ -8,6 +8,13 @@ export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // 音の設定の、スキーマでは書けない確認（秒が動画の長さに収まるか・ファイル名が files にあるか）
 export function checkAudio(a, duration) {
   const errors = [], files = new Set(a.files || []), list = a.music ? [].concat(a.music) : [];
+  if (a.score) {
+    try {
+      createRequire(import.meta.url)('../kits/sound_kit.js');
+      const score = globalThis.SoundKit.scorePlan(a.score);
+      if (score.to > duration + 1e-9) errors.push('scene.audio.score.to：楽譜が動画の長さを超えています');
+    } catch (e) { errors.push('scene.audio.score：' + e.message); }
+  }
   list.forEach((m, i) => {
     const at = list.length > 1 || Array.isArray(a.music) ? `scene.audio.music[${i}]` : 'scene.audio.music';
     if (!m.style === !m.file) errors.push(`${at}：style（自動で作る曲）か file（用意した曲）のどちらか1つを書いてください`);
@@ -47,6 +54,11 @@ export function prepareScene(dir, { textPaths = true } = {}) {
     if (Math.abs(frames - Math.round(frames)) >= 1e-6) errors.push('scene.duration：尺×コマ数が整数になる秒数にしてください');
     if (!data.fonts[data.style.fontFamily]?.includes(data.style.fontWeight)) errors.push('scene.style.fontWeight：指定の書体と太さをfontsにも登録してください');
     if (data.audio) errors.push(...checkAudio(data.audio, data.duration));
+    if (data.audio?.score) {
+      const kit = join(dir, 'sound_kit.js');
+      if (!existsSync(kit) || !readFileSync(kit,'utf8').includes('function scorePlan('))
+        errors.push('scene.audio.score：この作品は自由作曲に未対応です。docs/sound.md の旧作品の移行手順を確認してください');
+    }
     for (const [k, v] of Object.entries(data.timeline || {})) for (const s of [].concat(v)) if (s > data.duration) errors.push(`scene.timeline.${k}：${s}秒は動画の長さ（${data.duration}秒）を超えています`);
     if (data.textPaths) errors.push(...checkTextPaths(data));
   }

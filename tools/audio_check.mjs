@@ -1,15 +1,16 @@
-// 作品の音を書き出して確かめる（AI は音を聞けないので、数値と画像で確かめる）
+// 作品の音を書き出して確かめる（--listen で試聴用の listen.wav も残す）
 // 使い方（motion_graphics_template フォルダで）：node tools/audio_check.mjs <作品フォルダ名>
 // 出力：<作品>/review/audio/overview.png（波形・きっかけ・場面）・spectrum.png（周波数）・report.txt
 import { mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { openWork, findFfmpeg, run, fail, onFail } from "./lib.mjs";
 
-const name = process.argv[2];
+const listen = process.argv.includes("--listen");
+const name = process.argv.slice(2).find(arg => arg !== "--listen");
 const FF = findFfmpeg();
 const { browser, page, info, dir } = await openWork(name);
 const out = join(dir, "review", "audio"); mkdirSync(out, { recursive: true });
-const wav = join(out, "audio.wav");
+const wav = join(out, listen ? "listen.wav" : "audio.wav");
 onFail(() => rmSync(wav, { force: true }));
 
 let r;
@@ -44,18 +45,21 @@ try {
     // 曲と効果音のきっかけ
     const audio = window.SCENE && window.SCENE.audio, K = window.SoundKit && window.SoundKit.last;
     const plans = audio && window.SoundKit ? window.SoundKit.plans(audio) : [];
+    const score = audio?.score ? window.SoundKit.scorePlan(audio.score) : null;
+    const grids = score ? [...plans, score] : plans;
     const songs = plans.map((P) => ({ summary: P.summary(), endAt: P.endAt, end: P.end, to: P.to, from: P.from, beat: P.beat, bar: P.bar, sections: P.sections, hits: P.hits }));
+    if (score) songs.push({summary: `自由作曲・${score.bpm} BPM・${score.meter}拍子・${audio.score.tracks.length}パート・${score.events.length}回の発音`, sections:[], hits:[]});
     const cues = (audio && audio.cues || []).map((c) => {
-      const near = plans.filter((P) => c.t >= P.from && c.t <= P.to).map((P) => +(c.t - P.nearestBeat(c.t)).toFixed(3));
+      const near = grids.filter((P) => c.t >= P.from && c.t <= P.to).map((P) => +(c.t - P.beatAt(Math.round((c.t - P.from) / P.beat))).toFixed(3));
       return { t: c.t, what: c.sfx || "file:" + c.file, beatOff: near.length ? near[0] : null };
     });
     // 全体図（波形・音量・きっかけ・場面・拍）
-    const W = 1600, H = 470, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+    const W = 1600, H = 470 + (score ? audio.score.tracks.length * 16 : 0), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
     g.fillStyle = "#16161a"; g.fillRect(0, 0, W, H);
     const x = (t) => 40 + (t / dur) * (W - 60), mid = 170, amp = 120;
     g.strokeStyle = "#2c2c33"; g.fillStyle = "#888"; g.font = "12px sans-serif";
     for (let s = 0; s <= dur; s += dur > 40 ? 5 : 1) { g.beginPath(); g.moveTo(x(s), 30); g.lineTo(x(s), 310); g.stroke(); g.fillText(s + "s", x(s) - 6, 326); }
-    for (const P of plans) { g.strokeStyle = "rgba(120,160,255,.3)"; for (let t = P.from; t <= P.to; t += P.beat) { g.beginPath(); g.moveTo(x(t), 40); g.lineTo(x(t), 300); g.stroke(); } }
+    for (const P of grids) { g.strokeStyle = "rgba(120,160,255,.3)"; for (let t = P.from; t <= P.to; t += P.beat) { g.beginPath(); g.moveTo(x(t), 40); g.lineTo(x(t), 300); g.stroke(); } }
     // 波形（ピークと実効値）
     const spp = len / (W - 60);
     for (let px = 0; px < W - 60; px++) {
@@ -66,6 +70,17 @@ try {
       g.fillStyle = "#9fd0ff"; g.fillRect(40 + px, mid - rm * amp, 1, rm * amp * 2);
     }
     // 場面（曲の元気さ）
+    if (score) {
+      audio.score.tracks.forEach((track, i) => {
+        g.fillStyle = "#8ca6b4";
+        g.fillText(track.instrument, 40, 443 + i * 16);
+      });
+      for (const e of score.events) {
+        g.fillStyle = e.drum ? "#ffb86b" : "#76e0b8";
+        const y = 445 + e.track * 16, h = 5 * e.velocity;
+        g.fillRect(x(e.at), y, Math.max(1,x(e.at + e.duration)-x(e.at)), h);
+      }
+    }
     for (const P of plans) P.sections.forEach((s, i) => { const nx = P.sections[i + 1] ? P.sections[i + 1].at : P.to; g.fillStyle = ["#333", "#3d4a3a", "#56703f", "#8a8a2a", "#a0622a"][s.energy + 1]; g.fillRect(x(s.at), 6, x(nx) - x(s.at), 14); g.fillStyle = "#ddd"; g.fillText(s.energy < 0 ? "無音" : "元気さ " + s.energy, x(s.at) + 4, 17); });
     // きっかけ
     const lab = (K && K.log || []).filter((e) => e.name !== "song" && !e.name.startsWith("drum:")).sort((a, b) => a.t - b.t);
@@ -95,7 +110,8 @@ try {
   I = parseFloat(sum.match(/I:\s+(-?[\d.]+) LUFS/)?.[1]); LRA = parseFloat(sum.match(/LRA:\s+(-?[\d.]+) LU/)?.[1]); TP = parseFloat(sum.match(/Peak:\s+(-?[\d.]+) dBFS/)?.[1]);
   await run(FF, ["-loglevel", "error", "-y", "-i", wav, "-lavfi", "showspectrumpic=s=1400x500:legend=1:scale=log:fscale=log:color=intensity", join(out, "spectrum.png")]);
 } catch (e) { note.push("ffmpeg で測れませんでした：" + String(e.message).split("\n")[0]); }
-rmSync(wav, { force: true });
+if (listen) console.log("試聴用：" + wav);
+else rmSync(wav, { force: true });
 
 lines.push(`作品：${name}（${r.dur}秒）`);
 lines.push(`音の大きさ：${Number.isFinite(I) ? I.toFixed(1) : "?"} LUFS（目安 -16〜-12。YouTube・SNS は -14 前後）／真のピーク ${Number.isFinite(TP) ? TP.toFixed(1) : "?"} dBFS（-1 以下）／大小の幅 ${Number.isFinite(LRA) ? LRA.toFixed(1) : "?"} LU`);

@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync, copyFileSync, existsSync, rmSyn
 import { join, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
+import { findFfmpeg } from '../tools/lib.mjs';
 import { root } from '../tools/scene.mjs';
 const name='_export_check_'+randomBytes(4).toString('hex'), dir=join(root,name);
 mkdirSync(dir);
@@ -21,8 +22,12 @@ try {
   assert.ok(existsSync(join(dir,'export',first)));
   const result=run('tools/snapshot.mjs',name,'0','0.1','--compare');console.log(result);
   assert.ok(result.includes('すべて HTML と同じ見た目でした'));
+  scene.audio={score:{to:0.18,tracks:[{instrument:'ep',events:[{beat:0,length:0.3,notes:['A4']}]}]}};
+  writeFileSync(join(dir,'scene.json'),JSON.stringify(scene));
   console.log(run('tools/export.mjs',name));
   const second=JSON.parse(readFileSync(join(dir,'export/latest.json'),'utf8')).file;
+  const pcm=execFileSync(findFfmpeg(), ['-loglevel','error','-i',join(dir,'export',second),'-vn','-f','s16le','-']);
+  assert.ok(pcm.some((_,i)=>i%2===0 && Math.abs(pcm.readInt16LE(i))>100),'楽譜の音がMP4にありません');
   assert.equal(second,first.replace('.mp4','_02.mp4'));
   assert.ok(existsSync(join(dir,'export',first)));
   console.log('確認済み：実MP4の命名、最新出力との比較、同名連番と前回ファイル保持。');

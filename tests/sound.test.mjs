@@ -155,3 +155,36 @@ test('途中から無音を指定しても冒頭の演奏を消さない', () =>
   assert.ok(p.kicks().every(t => t < 6));
   assert.ok(p.kicks().length);
 });
+
+const score = {
+  from:1, to:5, bpm:120, meter:3,
+  tracks:[
+    { instrument:'ep', events:[{beat:3,length:1,notes:['C4','G4']}] },
+    { instrument:'kick', events:[{at:1.12,length:0.5}] }
+  ]
+};
+test('自由作曲：3拍子の小節と秒指定を同じ時間軸に並べる', () => {
+  assert.deepEqual(checkSchema({...base,audio:{score}},schema),[]);
+  assert.deepEqual(checkAudio({score},5),[]);
+  const p = SoundKit.scorePlan(score);
+  assert.equal(p.barAt(1),2.5);
+  assert.equal(p.beatAt(3),p.barAt(1));
+  assert.deepEqual(p.beatPhase(2.75),{n:3,phase:0.5});
+  assert.deepEqual(p.events.map(e=>e.at),[1.12,2.5]);
+  assert.equal(p.events[1].duration,0.5);
+  assert.deepEqual(p.events[1].notes,['C4','G4']);
+});
+test('楽譜の誤りを制作前に止める', () => {
+  const event = score.tracks[0].events[0];
+  for (const [instrument, changes, message] of [
+    ['ep',{at:2},/片方/], ['ep',{beat:8},/収め/], ['ep',{length:6},/収め/],
+    ['ep',{notes:['C9#']},/音名/], ['ep',{notes:undefined},/必要/],
+    ['kick',{},/打楽器/], ['toString',{},/楽器/]
+  ]) {
+    const tracks = [{instrument,events:[{...event,...changes}]}];
+    assert.match(checkAudio({score:{...score,tracks}},5).join(),message);
+  }
+  assert.match(checkAudio({score},4).join(),/動画の長さ/);
+  for (const patch of [{bpm:0},{tracks:[]},{meter:1.5}])
+    assert.ok(checkSchema({...base,audio:{score:{...score,...patch}}},schema).length);
+});

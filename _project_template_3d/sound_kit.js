@@ -13,7 +13,7 @@
  */
 (function (root) {
 "use strict";
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const TAU = Math.PI * 2;
 const dB = (v) => Math.pow(10, v / 20);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -1655,6 +1655,73 @@ const SFX = {
 };
 // ---------------------------------------------------------------- scene.json の audio から作る
 // audio = { key, master, music: {style…} か [{…}, …] か {file…}, cues: [{ t, sfx, …オプション }], files: ["名前"] }
+// 自由作曲。映像、検証、音声合成で同じ発音時刻を使う。拍・小節は0始まり。
+function scorePlan(score) {
+  const { from = 0, to, bpm = 120, meter = 4, tracks } = score;
+  if (!(to > from)) throw new Error("to（楽譜の終了秒）は from より後にしてください");
+  const beat = 60 / bpm;
+  const beatAt = n => from + n * beat;
+  const events = [];
+  for (const [i, track] of tracks.entries()) {
+    const { instrument } = track;
+    const drum = Object.hasOwn(CAL_DRUM, instrument);
+    if (!drum && !Object.hasOwn(CAL_INST, instrument)) throw new Error(`tracks[${i}]：楽器「${instrument}」はありません`);
+    for (const [j, event] of track.events.entries()) {
+      const error = msg => { throw new Error(`tracks[${i}].events[${j}]：${msg}`); };
+      if ((event.at == null) === (event.beat == null)) error("at（映像の秒）か beat（拍）の片方だけを指定してください");
+      const at = event.at ?? beatAt(event.beat);
+      const duration = event.length * beat;
+      if (at < from || at >= to || at + duration > to + 1e-8) error("発音と音の長さを楽譜の from〜to に収めてください");
+      if (drum === !!event.notes) error(drum ? "打楽器に notes は不要です" : "音名の一覧 notes が必要です");
+      const notes = (event.notes || []).map(n => {
+        const midi = noteToMidi(n);
+        if (midi < 0 || midi > 127) error(`音域外です：${n}`);
+        return n;
+      });
+      events.push({ track:i, at, duration, notes, drum, velocity:event.velocity ?? 1 });
+    }
+  }
+  events.sort((a,b) => a.at - b.at);
+  return { from, to, bpm, meter, beat, beatAt, barAt:n => beatAt(n * meter), events,
+    beatPhase(t) { const x = (t - from) / beat; return { n:Math.floor(x), phase:x - Math.floor(x) }; }
+  };
+}
+
+function playScore(K, score) {
+  const { ac, t0 } = K;
+  const plan = scorePlan(score);
+  const bus = ac.createGain();
+  bus.connect(K.music);
+  // 反響も楽譜の終端で閉じる。別の曲・効果音はそのまま。
+  bus.gain.value = dB(score.vol ?? 0);
+  bus.gain.setValueAtTime(bus.gain.value, t0 + Math.max(plan.from, plan.to - 0.01));
+  bus.gain.linearRampToValueAtTime(0, t0 + plan.to);
+  const outputs = score.tracks.map(track => {
+    const input = ac.createGain();
+    let output = input;
+    if (track.cutoff != null) {
+      output = ac.createBiquadFilter();
+      output.type = "lowpass";
+      output.frequency.value = track.cutoff;
+      input.connect(output);
+    }
+    K.out(output, { bus, vol:track.vol, pan:track.pan, space:track.space });
+    return input;
+  });
+  for (const e of plan.events) {
+    const { instrument } = score.tracks[e.track];
+    // サンプル音源にも音価を適用。自然減衰の短い音は引き伸ばさない。
+    const gate = ac.createGain();
+    const end = t0 + e.at + e.duration;
+    gate.gain.value = e.velocity;
+    gate.gain.setValueAtTime(e.velocity, end - Math.min(0.015, e.duration / 2));
+    gate.gain.linearRampToValueAtTime(0, end);
+    gate.connect(outputs[e.track]);
+    if (e.drum) K.drum(instrument, e.at, { bus:gate });
+    else for (const n of e.notes) K.note(instrument, e.at, n, e.duration, { bus:gate, space:"dry" });
+  }
+}
+
 function musicList(audio) { const m = audio && audio.music; return !m ? [] : Array.isArray(m) ? m : [m]; }
 // 映像と音で共有する曲の設計図（ファイルの曲は含まない）。render(t) で MUSIC[0].beatPhase(t) などに使う
 function plans(audio) { return musicList(audio).filter((m) => !m.file).map((m) => plan(m)); }
@@ -1672,6 +1739,7 @@ function fromScene(ac, t0, audio, sounds = {}) {
       const s = ac.createBufferSource(); s.buffer = buf; s.connect(g); g.connect(K.music); s.start(t0 + from, m.offset ?? 0); s.stop(t0 + to + 0.05);
     } else K.song(plan(m));
   }
+  if (audio.score) playScore(K, audio.score);
   for (const c of audio.cues || []) {
     const o = {}; for (const [k, v] of Object.entries(c)) if (!CUE_KEYS.has(k)) o[k] = v;
     if (c.file) { const buf = sounds[c.file]; if (!buf) throw new Error(`音「${c.file}」が読み込まれていません`); K.playBuffer(buf, c.t, o); continue; }
@@ -1686,5 +1754,5 @@ function fromScene(ac, t0, audio, sounds = {}) {
 }
 const styleList = Object.fromEntries(Object.entries(STYLES).map(([id, s]) => [id, { name: s.name, summary: s.summary, bpm: s.bpm, key: s.key,
   types: Object.fromEntries(Object.entries(TYPES[id] || {}).map(([t, ty]) => [t, { name: ty.name, summary: ty.summary, bpm: ty.bpm, key: ty.key }])) }]));
-root.SoundKit = { version: VERSION, create, plan, plans, fromScene, styles: styleList, sfx: SFX, noteToMidi, mtof, _STYLES: STYLES, _TYPES: TYPES, _CAL: { sfx: CAL_SFX, inst: CAL_INST, drum: CAL_DRUM, style: CAL_STYLE, mix: MIX, type: CAL_TYPE, mixType: MIX_TYPE } };
+root.SoundKit = { version: VERSION, create, plan, plans, scorePlan, fromScene, styles: styleList, sfx: SFX, noteToMidi, mtof, _STYLES: STYLES, _TYPES: TYPES, _CAL: { sfx: CAL_SFX, inst: CAL_INST, drum: CAL_DRUM, style: CAL_STYLE, mix: MIX, type: CAL_TYPE, mixType: MIX_TYPE } };
 })(typeof window !== "undefined" ? window : globalThis);

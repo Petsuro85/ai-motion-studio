@@ -34,7 +34,7 @@
 - Three.js・3D の作品：docs/threejs.md（新規作成の承認後、docs/create.md と一緒に読む）。実写の地面に3Dを立たせるときは同じ文書の10.（追跡は tools/track_plane.py）。
 - styles/のカタログはdocs/create_hearing.mdに従う新規作成時だけ読む。軽微な編集では読まない。
 - MP4書き出し：docs/render.md。スキル：.claude/skills/render_mp4/SKILL.md
-- 音（曲・効果音を付ける・直す）：docs/sound.md。scene.jsonのaudioが正本。確認はtools/audio_check.mjs。
+- 音（曲・効果音を付ける・直す）：docs/sound.md。scene.jsonのaudioが正本。自由作曲はscore、自動伴奏はmusic、効果音はcues。確認はtools/audio_check.mjs。
 - 動画・背景除去・動画の元の音：video_embed_guide.mdの必要な部分。
 
 スキルが自動で読まれない環境でも上の文書を使う。詳細を一括で読まない。

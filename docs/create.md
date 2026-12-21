@@ -52,7 +52,7 @@
 - 確認・書き出しの道具が使うのは `window.__motion = { duration, fps, fonts, ready, renderAt, buildAudio, missing }` だけ。`renderAt` は作品ごとに書き換えない。
 - 素材は `assets/`、確認用のコマ画像は `review/`。作品フォルダの外は `../fonts/`（`complete/` の作品は `../../fonts/`）以外読み込まない。
 - **動画素材**：先に `video_embed_guide.md` を読む。`load()` で全コマを画像として取り出し、`render(t)` では時刻に合うコマを描くだけにする（`<video>` を再生しながら描かない）。取り出す前にメモリを見積もる。
-- **音**：docs/sound.md に従い、曲と効果音を scene.json の `audio` に書く（`buildAudio` は `SoundKit.fromScene` を呼ぶだけ。oscillator を手書きしない）。曲の場面（sections）と映像の場面をそろえ、見せ場は hits に入れる。用意した音のファイルも docs/sound.md の手順で同じ `audio` に書く。
+- **音**：docs/sound.md に従い、曲と効果音を scene.json の `audio` に書く（`buildAudio` は `SoundKit.fromScene` を呼ぶだけ。oscillator を手書きしない）。自由作曲（audio.score）は拍と映像の秒を使い分ける。自動伴奏では曲の場面（sections）と映像の場面をそろえ、見せ場は hits に入れる。用意した音のファイルも docs/sound.md の手順で同じ `audio` に書く。
 - 確かめた動きの素材は、GIFではなくPNGのコマを使い、メモの数字どおりに `render(t)` で切り替える。
 - 注文書の演出の核を保つ。場面のつながりは、形の変化・視線の連続・音の反復・意図的な断絶などから題材に合わせて決める。
 

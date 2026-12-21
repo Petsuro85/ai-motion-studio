@@ -25,7 +25,14 @@ try {
     const gated = await render({music:{...music, sections:[{at:2,energy:-1},{at:4,energy:1}]}});
     const normal = await render({music:{...music, sections:[{at:0,energy:0}]}});
     const long = await render({music:{...music, chordBars:2, sections:[{at:0,energy:0}]}});
+    const score = {to:3, bpm:120, tracks:[
+      {instrument:'ep', pan:-0.1, cutoff:5000, space:'room', events:[{beat:1, notes:['C4','G4'], length:1}]},
+      {instrument:'kick', events:[{at:2.7, length:0.6}]}
+    ]};
+    const a = await render({score}), b = await render({score});
     return {
+      repeat:a.every((v,i)=>v===b[i]), before:peak(a,0,0.49), keys:peak(a,0.5,1),
+      drum:peak(a,2.7,3), after:peak(a,3.1,6),
       start:peak(gated,0,1.9), rest:peak(gated,2.1,4), resume:peak(gated,4.1,5.9),
       // 最初の和音が次の小節にまたがる場合だけ、2秒直前まで伸びる。
       release:peak(normal,1.97,2), held:peak(long,1.97,2),
@@ -33,6 +40,8 @@ try {
     };
   });
   console.log(results);
+  assert.ok(results.repeat && results.before === 0 && results.after < 1e-5);
+  assert.ok(results.keys > 0.001 && results.drum > 0.001);
   assert.ok(results.start > 0.001 && results.resume > 0.001);
   assert.ok(results.rest < 1e-5);
   assert.ok(results.different);
