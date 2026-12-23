@@ -12,4 +12,4 @@ description: 新しい動画を作るとき、または既存動画に設定に�
 利用者の操作を増やさない。記録を更新し、MP4は現在の内容への明示承認後のみ。
 
 HTML制作では docs/intent.md に従い、注文書の見せ場の予定秒を実装前に scene.intent に記録する。描画関数で実際の状態から window.motionMark?.() を呼び、snapshot の検査結果を確認する。
-主要な見せ場は docs/visual.md に従って visual.json に登録し、node tools/check.mjs <作品名> --strict で画面と破壊テストを確認する。review/quality/index.html を見て構図・緩急・視線誘導・題材固有の演出を時刻付きで評価する。
+主要な見せ場は docs/visual.md に従って visual.json に登録し、node tools/check.mjs <作品名> --strict で画面と破壊テストを確認する（静止画など前後差を意図しない作品は登録せず --strict を外す）。review/quality/index.html を見て構図・緩急・視線誘導・題材固有の演出を時刻付きで評価する。

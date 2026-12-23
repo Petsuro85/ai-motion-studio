@@ -74,6 +74,8 @@ function inspectPixels(row, id, fps) {
   const normal = compare(first.data,last.data);
   const desc = Object.getOwnPropertyDescriptor(window,disable);
   if (!desc?.writable || typeof desc.value !== 'function') throw new Error(disable + ' を差し替えられません。トップレベルの function draw… を指定してください');
+  // 3D の物体などは前のコマの状態が残る。変化前のコマを描いて状態を戻してから、対象を止める
+  capture(before);
   let removed, calls = 0;
   try {
     window[disable] = () => { calls++; };

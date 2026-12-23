@@ -9,6 +9,7 @@
 
 - 利用者にJSON編集・コマンド・Git操作を求めない。検証失敗は日本語で説明し、AIが修正する。
 - duration×fpsは整数。尺を変えたら終盤と最後のコマ、音の余韻も確認する（audio の music.to・score.to・cues の秒が新しい尺に収まるか。検証が知らせる）。
+- scene.jsonにintent、作品にvisual.jsonがある場合、変更に関係する値も合わせて直す。尺・タイミングならintentのatとvisual.jsonのbefore・after、色ならcolor、位置・大きさならrect。利用者の指示で変わった値だけを直し、指示と関係なく不一致になったら検査を緩めず描画側を調べる（項目の意味はdocs/intent.md・docs/visual.md）。
 - 音を変えたら `node tools/audio_check.mjs <作品名>` を実行し、「直すこと」を0にする。
 - fontsは読み込みに使う書体・太さの一覧。styleの書体と太さも登録する。未収録書体は確認なしで追加しない。
 - imagesは作品内のassets/のパス。欠落素材は仮の表示として報告し、出典・許可はREADMEの素材欄で確認する。

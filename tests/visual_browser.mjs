@@ -47,6 +47,12 @@ try {
   assert.match(run('export',1),/通常描画が条件未達/);
   assert.equal(existsSync(join(dir,'export','latest.json')),false);
   save('index.html',html);
+  // 3D のように前のコマの状態が残る描き方でも、変化を止めたことを検出する
+  save('index.html',html.replace('function drawFlower() {','const flower={}; function drawState(t) { flower.on=t>=1; } function drawFlower() {')
+    .replace('if(t>=1){','drawState(t); if(flower.on){'));
+  save('visual.json',[{...row,disable:'drawState'}]);
+  assert.match(run('check',0,'--strict'),/破壊を検出/);
+  save('index.html',html);
   save('visual.json',[{...row,disable:'drawOther'}]);
   assert.match(run('snapshot',1,'0'),/破壊版も合格/);
   save('visual.json',[{...row,disable:'drawMissing'}]);

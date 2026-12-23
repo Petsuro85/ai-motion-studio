@@ -12,6 +12,8 @@ function startProbe() {
   const proto = CanvasRenderingContext2D.prototype;
   // Path2D に蓄積した座標は、fill/stroke 時には読み出せないため構築時に調べる。
   const methods = 'moveTo lineTo arc arcTo ellipse rect roundRect quadraticCurveTo bezierCurveTo fillRect strokeRect clearRect translate rotate scale transform setTransform drawImage fillText strokeText createLinearGradient createRadialGradient createConicGradient putImageData'.split(' ');
+  // 省略できる引数の位置。undefined は省略と同じ意味で、正しく描ける（ほかの位置では NaN 扱いになり描画が欠ける）
+  const optional = { arc: 5, ellipse: 7, fillText: 3, strokeText: 3, roundRect: 4 };
   for (const target of [proto, Path2D.prototype]) {
     for (const name of methods) {
       const original = target[name];
@@ -20,6 +22,7 @@ function startProbe() {
         for (let i = 0; i < args.length; i++) {
           if (i === 0 && ['fillText','strokeText','drawImage','putImageData'].includes(name)) continue;
           const x = args[i];
+          if (x === undefined && i === optional[name]) continue;
           if (x === undefined || (typeof x === 'number' && !Number.isFinite(x))) {
             record(name + ' 引数' + (i + 1), x);
           }

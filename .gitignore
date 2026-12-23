@@ -1,6 +1,7 @@
 # テンプレート本体だけを管理する。受講者が作った作品フォルダなど、ここにないものはすべて対象外
 /*
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/LICENSE
 !/THIRD_PARTY_LICENSES.md
@@ -29,6 +30,7 @@
 !**/export/README.md
 **/review/frames/
 **/review/audio/
+**/review/quality/
 *.wav
 
 # 道具の部品（npm install で入る）

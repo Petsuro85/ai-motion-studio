@@ -30,7 +30,10 @@ try {
   const input = readFileSync(html, 'utf8').replace('function render(t) {', `function render(t) {
     window.motionMark?.('全部品', t >= 11.65);
     window.motionMark?.('秒針', t > 12);
+    ctx.arc(9, 9, 3, 0, 7, undefined); new Path2D().ellipse(9, 9, 3, 2, 0, 0, 7, undefined);
+    ctx.fillText('A', 9, 9, undefined); ctx.strokeText('A', 9, 9, undefined); ctx.roundRect(1, 1, 5, 5, undefined);
     if (Math.round(t * 30) === 262) {
+      ctx.arc(9, undefined, 3, 0, 7);
       const spring = { r: 46 };
       ctx.moveTo(Math.cos(1 / spring.n), 0);
       new Path2D().lineTo(0, Infinity);
@@ -38,12 +41,13 @@ try {
     }`);
   writeFileSync(html, input);
   const report = run('snapshot', 1, '0', '--plain');
-  for (const pattern of [/262コマ目.*moveTo.*NaN/, /lineTo.*Infinity/, /globalAlpha.*NaN/,
+  for (const pattern of [/262コマ目.*moveTo.*NaN/, /lineTo.*Infinity/, /globalAlpha.*NaN/, /arc 引数2 = undefined/,
     /全部品.*11\.667秒/, /曲の開始.*4\.8/, /未実装.*未検出/, /一致 最初の音/, /一致 秒針/]) assert.match(report, pattern);
+  assert.doesNotMatch(report, /arc 引数6|ellipse|fillText|strokeText|roundRect/, '省略できる引数の undefined は異常としない');
   delete scene.intent; save();
   assert.match(run('export', 1), /262コマ目.*NaN/);
   assert.equal(existsSync(join(dir, 'export', 'latest.json')), false);
-  writeFileSync(html, input.replace('r: 46', 'r: 46, n: 12').replace('0, Infinity', '0, 2').replace('globalAlpha = NaN', 'globalAlpha = 1'));
+  writeFileSync(html, input.replace('r: 46', 'r: 46, n: 12').replace('9, undefined, 3', '9, 9, 3').replace('0, Infinity', '0, 2').replace('globalAlpha = NaN', 'globalAlpha = 1'));
   scene.intent = [{ kind: 'mark', id: '全部品', at: 11.65 }, { kind: 'musicStart', at: 4.8 }, { kind: 'soundStart', at: 4.6 }];
   save();
   assert.match(run('check', 0), /450コマ、演出時刻 3件 OK/);
