@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseWorkReadme, parseIndexTable, collectWorks, renderHtml, renderMarkdown, ratioOf, statusKey } from '../tools/works_index.mjs';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { parseWorkReadme, parseIndexTable, collectWorks, renderData, buildIndex, OUT_HTML, OUT_DATA, renderMarkdown, ratioOf, statusKey } from '../tools/works_index.mjs';
 
 function temporary(fn) {
   const dir = fs.mkdtempSync(join(tmpdir(), 'motion_works_index_'));
@@ -101,16 +103,31 @@ test('旧方式の表がなければ、表についての注意は出さない�
   assert.deepEqual(warnings, []);
 }));
 
-test('一覧の HTML と表：同じ入力なら同じ出力で、説明文の中の </script> や | で壊れない', () => {
+test('一覧のデータと表：同じ入力なら同じ出力で、説明文の中の </script> や | で壊れない', () => {
   const works = [{ name: 'a', path: 'complete/a', complete: true, title: 'T', desc: '危ない</script><b>|文字', status: 'MP4済み', statusKey: 'MP4済み', user: '', use: '', duration: 10, ratio: '16:9', style: 's', html: true, mp4: 'a.mp4', mp4Count: 1, readme: true, date: '2026-10-01', dateGuess: false, thumb: '', thumbSrc: { file: '/x' } }];
-  const h1 = renderHtml(works, ['注意'], '2026-11-05 10:00'), h2 = renderHtml(works, ['注意'], '2026-11-05 10:00');
+  const h1 = renderData(works, ['注意'], '2026-11-05 10:00'), h2 = renderData(works, ['注意'], '2026-11-05 10:00');
   assert.equal(h1, h2);
-  assert.equal(h1.match(/<\/script>/g).length, 2, '埋め込んだデータの中で script が閉じない');
+  assert.ok(!h1.includes('</script>'), 'データの中で script が閉じない');
+  const context = { window: {} }; vm.runInNewContext(h1, context);
+  assert.equal(context.window.WORKS_INDEX.works[0].desc, works[0].desc);
   assert.ok(!h1.includes('thumbSrc'), '手元のファイルの場所は埋め込まない');
   const md = renderMarkdown(works, [], '2026-11-05 10:00');
   assert.match(md, /\| `complete\/a\/` \| T：危ない<\/script><b>／文字 \| MP4済み \| 2026-10-01 \| 10秒・16:9 \| s \| `export\/a\.mp4` \|/);
 });
 
+test('一覧の画面は固定のファイルを使い、作品の情報はデータの側だけに書く', async () => {
+  const base = fs.mkdtempSync(join(tmpdir(), 'motion_works_index_'));
+  try {
+    put(join(base, 'secret_work', 'README.md'), readme('社外秘の作品', { '状態': 'HTML確認中', '作成日': '2026-10-01' }));
+    for (const d of ['kits', 'libs']) put(join(base, d, 'README.md'), '# 道具\n');
+    const { works } = await buildIndex(base, { thumbs: false });
+    assert.deepEqual(works.map((w) => w.name), ['secret_work'], '部品のフォルダを作品に数えない');
+    const page = fs.readFileSync(join(base, OUT_HTML), 'utf8');
+    assert.equal(page, fs.readFileSync(fileURLToPath(new URL('../works_index.html', import.meta.url)), 'utf8'));
+    assert.ok(!page.includes('社外秘'));
+    assert.match(fs.readFileSync(join(base, OUT_DATA), 'utf8'), /社外秘の作品/);
+  } finally { fs.rmSync(base, { recursive: true, force: true }); }
+});
 
 test('保存場所・MP4の有無と制作段階を分け、旧形式と未記入の状態を扱う', () => temporary((base) => {
   const add = (name, status, mp4 = false) => {

@@ -1,18 +1,19 @@
 // 作品インデックス（tools/works_index.mjs）を小さい検証用の作業場所で作り、ダブルクリックと同じ条件の Chrome で開いて確かめる
 // （Chrome・ffmpeg が必要なので npm test とは別に実行。使い方：node tests/works_index_browser.mjs）
 // - サムネイル：thumbnail.png・MP4・確認画像から作られ、ページで表示できる。2回目は作り直さず、消えた作品のものは消える
+// - 作品がまだないときは始め方を出す。MP4 の場所のコピーと保存先のリンクが、日本語・空白・記号を含む場所でも正しい
 // - 検索・絞り込みが効き、作品・MP4・README へのリンク先が実在する。読み込みエラーがない
 import puppeteer from 'puppeteer-core';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, statSync, existsSync, readdirSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync, statSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { findChrome, findFfmpeg } from '../tools/lib.mjs';
+import { findChrome, findFfmpeg, ROOT } from '../tools/lib.mjs';
 import { buildIndex, OUT_HTML, THUMB_DIR } from '../tools/works_index.mjs';
 
-const base = mkdtempSync(join(tmpdir(), 'motion_works_index_'));
+const base = mkdtempSync(join(tmpdir(), '作品 一覧#100%_'));
 const ff = (...a) => execFileSync(findFfmpeg(), ['-y', '-loglevel', 'error', ...a]);
 const work = (rel, title, status, extra = {}) => {
   const d = join(base, rel); mkdirSync(join(d, 'export'), { recursive: true });
@@ -22,6 +23,15 @@ const work = (rel, title, status, extra = {}) => {
 };
 const browser = await puppeteer.launch({ executablePath: findChrome(), headless: true });
 try {
+  // 配布したまま（データなし）で開く
+  copyFileSync(join(ROOT, OUT_HTML), join(base, OUT_HTML));
+  const empty = await browser.newPage(), emptyErrors = [];
+  empty.on('pageerror', (e) => emptyErrors.push(e.message));
+  await empty.goto(pathToFileURL(join(base, OUT_HTML)).href);
+  assert.deepEqual(await empty.evaluate(() => ['start', 'empty', 'bar', 'warn'].map((id) => document.getElementById(id).hidden)), [false, true, true, true]);
+  assert.deepEqual(emptyErrors, []);
+  await empty.close();
+
   const a = work('complete/red_square', '赤い四角の作品', 'MP4済み');
   ff('-f', 'lavfi', '-i', 'color=c=red:s=320x180:d=2', '-pix_fmt', 'yuv420p', join(a, 'export', '20261001_pop_bounce.mp4'));
   const b = work('complete/blue_logo', '青いロゴ', '**MP4済み**（試験）', { size: '2秒・9:16' });
@@ -54,6 +64,22 @@ try {
   assert.deepEqual(s.images, [true, true, true], 'サムネイルが表示できる'); assert.equal(s.noPicture, 1);
   for (const href of s.links) assert.ok(existsSync(fileURLToPath(href)), `リンク先がありません：${href}`);
   assert.equal(s.links.filter((h) => h.endsWith('.mp4')).length, 1);
+  // MP4 がある作品だけに、場所のコピーと保存先のリンクを出す
+  const mp4Path = join(a, 'export', '20261001_pop_bounce.mp4'), message = () => page.$eval('.share output', (o) => o.textContent);
+  assert.equal((await page.$$('.share')).length, 1);
+  assert.equal(fileURLToPath(await page.$eval('.share a', (l) => l.href)), join(a, 'export', '/'));
+  await page.evaluate(() => { navigator.clipboard.writeText = async (v) => { window.copied = v; }; });
+  await page.click('.share button');
+  await page.waitForFunction(() => document.querySelector('.share output').textContent.startsWith('コピーしました'));
+  assert.equal(await page.evaluate(() => window.copied), mp4Path);
+  // コピーが許可されなければ、場所を表示する
+  await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('不許可'); }; document.execCommand = () => false; });
+  await page.click('.share button');
+  await page.waitForFunction(() => document.querySelector('.share output').textContent.startsWith('コピーできません'));
+  assert.ok((await message()).endsWith(mp4Path));
+  // Windows・共有フォルダ・Mac の場所の書き方
+  assert.deepEqual(await page.evaluate(() => ['file:///C:/%E4%BD%9C%E5%93%81/a%20b%23.mp4', 'file://server/share/a.mp4', 'file:///Users/me/a%20b.mp4'].map(filePath)),
+    ['C:\\作品\\a b#.mp4', '\\\\server\\share\\a.mp4', '/Users/me/a b.mp4']);
   // 縦長のサムネイルもカードの枠に収まる
   assert.ok(await page.evaluate(() => [...document.querySelectorAll('.thumb')].every((t) => Math.abs(t.getBoundingClientRect().width / t.getBoundingClientRect().height - 16 / 9) < 0.05)));
 
@@ -91,7 +117,7 @@ try {
   assert.deepEqual(thumbs(), ['complete__blue_logo.jpg', 'complete__red_square.jpg']);
   for (const f of thumbs()) assert.equal(statSync(join(base, THUMB_DIR, f)).mtimeMs, mtimes[f], `${f} を作り直しました`);
   assert.ok(second.warnings.includes('README の作品一覧の `green_draft/` が見つかりません'));
-  console.log('一致：サムネイル3種（thumbnail.png・MP4・確認画像）と画像なし、検索・絞り込み・リンク先、作り直しの省略と片付け。読み込みエラーなし');
+  console.log('一致：サムネイル3種（thumbnail.png・MP4・確認画像）と画像なし、作品なしの画面、検索・絞り込み・リンク先、MP4 の場所のコピー、作り直しの省略と片付け。読み込みエラーなし');
 } finally {
   await browser.close();
   rmSync(base, { recursive: true, force: true });

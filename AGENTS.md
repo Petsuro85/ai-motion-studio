@@ -21,7 +21,7 @@
 - 作品/export/*.mp4：承認後の出力。命名規則はdocs/render.md。
 - complete/作品/：MP4を書き出した完成作品。初めてMP4を書き出したら`node tools/complete.mjs <作品名>`で移す。修正はcomplete/の中で行い、戻さない。道具には`complete/<作品名>`で渡す。
 - 作品/README.md：AIが状態・作成日・変更・素材・承認・結果を記録。状態と作成日はworks_indexと配色の偏りの判定が読むので必ず書く。
-- works_index.html・works_index.md：作品の一覧（自動生成。手で直さない）。MP4を書き出した後・complete/へ移した後・作品のREADMEの状態を変えた後に`node tools/works_index.mjs`で作り直す。作品を探すときはworks_index.mdを読む。表示された注意（作成日がない等）は利用者に伝える。
+- works_index.html：作品一覧の画面（固定のファイル。作品制作では変更しない）。works_index/data.js・works_index.md：一覧のデータとAI用の表（自動生成。手で直さない）。MP4を書き出した後・complete/へ移した後・作品のREADMEの状態を変えた後に`node tools/works_index.mjs`で作り直す。作品を探すときはworks_index.mdを読む。表示された注意（作成日がない等）は利用者に伝える。
 - scene.schema.json、tools/：検証・反映・確認・書き出し。
 
 ## 必要な作業だけ読む

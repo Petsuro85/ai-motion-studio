@@ -24,6 +24,7 @@
 !/examples/
 !/libs/
 !/kits/
+!/works_index.html
 
 # 書き出した動画・途中のファイル（ひな形の説明用 README は残す）
 **/export/*

@@ -2,22 +2,22 @@
 // 使い方：node tools/works_index.mjs [作業場所のフォルダ]   … 省略時はこの道具がある場所（作業場所）
 //         --no-thumbs を付けると、サムネイルを作らない（作り置きがあれば使う）
 // 出力（作業場所の直下）：
-//   works_index.html  … ダブルクリックで開く一覧（サムネイル・検索・絞り込み・作品へのリンク）
+//   works_index/data.js … 一覧の画面 works_index.html（リポジトリに入っている固定のファイル。ダブルクリックで開く）が読む作品データ
 //   works_index.md    … AI が作品を探すときに読む表
 //   works_index/thumbs/ … 小さなサムネイル（JPG）。元が変わっていなければ作り直さない
 // - 作品フォルダの中には何も書き込まない。情報は作品の README.md（見出し・説明・状態・作成日）・scene.json・export/・review/ から読む
 // - 作業場所の README.md に旧方式の「作品一覧」の表が残っていれば、作品の README にない状態・作成日・説明を補うのに使う（書き換えない）。
 //   表と実際の置き場所がずれていれば注意として表示する
 // - 一覧は file:// で開く前提。画像は <img> で表示するだけ（canvas で画素を読まない）
-import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync, statSync, rmSync } from "node:fs";
+import { copyFileSync, readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync, statSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROOT, findFfmpeg, run } from "./lib.mjs";
 
-export const OUT_HTML = "works_index.html", OUT_MD = "works_index.md", THUMB_DIR = "works_index/thumbs";
+export const OUT_HTML = "works_index.html", OUT_MD = "works_index.md", OUT_DATA = "works_index/data.js", THUMB_DIR = "works_index/thumbs";
 const COMPLETE = "complete";
 // 作業場所の直下にある、作品ではないフォルダ
-const NOT_WORKS = new Set([COMPLETE, "common_assets", "docs", "examples", "fonts", "node_modules", "styles", "tests", "tools", "works_index"]);
+const NOT_WORKS = new Set([COMPLETE, "common_assets", "docs", "examples", "fonts", "kits", "libs", "node_modules", "styles", "tests", "tools", "works_index"]);
 const FIELD_KEYS = ["長さ・比率", "用途", "スタイル・動き", "ユーザー", "状態", "状態補足", "作成日"];
 export const STATUS_KEYS = ["注文書確認中", "絵コンテ確認中", "HTML作成中", "HTML確認中", "承認済み", "MP4済み", "改修終了", "検証のみ", "不明"];
 const plain = (s) => String(s || "").replace(/\*\*([^*]+)\*\*|__([^_]+)__|`([^`]+)`/g, (_, a, b, c) => a ?? b ?? c).trim();
@@ -192,99 +192,10 @@ export function renderMarkdown(works, warnings, when) {
   return L.join("\n") + "\n";
 }
 
-export function renderHtml(works, warnings, when) {
-  const data = works.map(({ thumbSrc, ...w }) => w);
-  const json = JSON.stringify({ works: data, warnings, when }).replace(/</g, "\\u003c");
-  return `<!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>作品インデックス</title>
-<style>
-:root { --bg:#f6f4ef; --card:#fff; --ink:#24221f; --sub:#6b665e; --line:#e2ddd3; --accent:#2f6fde; --done:#2e7d4f; --wip:#b26a00; }
-* { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif; }
-header { position:sticky; top:0; z-index:1; background:rgba(246,244,239,.95); border-bottom:1px solid var(--line); padding:12px 20px; }
-h1 { font-size:18px; margin:0 0 8px; }
-h1 small { font-weight:400; color:var(--sub); font-size:13px; margin-left:8px; }
-.bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-.bar input, .bar select { font:inherit; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
-.bar input { flex:1 1 220px; min-width:0; }
-#count { color:var(--sub); }
-main { padding:16px 20px 40px; }
-.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
-.thumb { position:relative; aspect-ratio:16/9; overflow:hidden; background:#ddd8cd; display:flex; align-items:center; justify-content:center; color:var(--sub); font-size:12px; }
-.thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#1d1c1a; display:block; }
-@media (max-width:520px) { header, main { padding-left:16px; padding-right:16px; } .bar select { flex:1 1 40%; } }
-.body { padding:10px 12px 12px; display:flex; flex-direction:column; gap:4px; flex:1; }
-.name { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; color:var(--sub); word-break:break-all; }
-.title { font-weight:700; }
-.desc { color:var(--sub); font-size:12.5px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
-.meta { display:flex; flex-wrap:wrap; gap:4px 8px; font-size:12px; color:var(--sub); }
-.badge { display:inline-block; padding:0 8px; border-radius:99px; font-size:12px; color:#fff; background:var(--wip); }
-.badge.done { background:var(--done); }
-.links { margin-top:auto; padding-top:6px; display:flex; gap:12px; font-size:13px; }
-.links a { color:var(--accent); text-decoration:none; }
-.links a:hover { text-decoration:underline; }
-details { margin-top:24px; color:var(--sub); }
-.empty { padding:40px; text-align:center; color:var(--sub); }
-</style>
-</head>
-<body>
-<header>
-  <h1>作品インデックス<small id="when"></small></h1>
-  <div class="bar">
-    <input id="q" aria-label="作品を検索" type="search" placeholder="検索（作品名・内容・スタイル・用途など）">
-    <select id="mp4" aria-label="MP4の有無"><option value="">MP4の有無：すべて</option><option value="yes">MP4あり</option><option value="no">MP4なし</option></select>
-    <select id="status" aria-label="制作状況"><option value="">すべての制作状況</option></select>
-    <select id="ratio" aria-label="画面比率"><option value="">すべての比率</option></select>
-    <select id="year" aria-label="作成年"><option value="">すべての年</option></select>
-    <select id="sort" aria-label="並び順"><option value="newest">作成日：新しい順</option><option value="oldest">作成日：古い順</option><option value="name">作品名順</option><option value="status">制作段階順</option></select>
-    <span id="count"></span>
-  </div>
-</header>
-<main>
-  <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" hidden>条件に合う作品がありません</div>
-  <details id="warn" hidden><summary>注意（<span id="warnCount"></span>件）</summary><ul id="warnList"></ul></details>
-</main>
-<script type="application/json" id="data">${json}</script>
-<script>
-const D = JSON.parse(document.getElementById("data").textContent), $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const url = (p) => p.split("/").map(encodeURIComponent).join("/");
-$("when").textContent = "作成 " + D.when + "・" + D.works.length + "本";
-const fill = (id, values) => { for (const v of [...new Set(values.filter(Boolean))].sort()) $(id).insertAdjacentHTML("beforeend", "<option>" + esc(v) + "</option>"); };
-const statusOrder = ${JSON.stringify(STATUS_KEYS)};
-for (const v of statusOrder.filter((v) => D.works.some((w) => w.statusKey === v))) $("status").insertAdjacentHTML("beforeend", "<option>" + esc(v) + "</option>");
-fill("ratio", D.works.map((w) => w.ratio)); fill("year", D.works.map((w) => w.date.slice(0, 4)).reverse());
-function card(w) {
-  const links = [w.html && '<a href="' + url(w.path) + '/index.html">作品を開く</a>', w.mp4 && '<a href="' + url(w.path) + "/export/" + url(w.mp4) + '">MP4' + (w.mp4Count > 1 ? "（他" + (w.mp4Count - 1) + "本）" : "") + "</a>", w.readme && '<a href="' + url(w.path) + '/README.md">README</a>'].filter(Boolean).join("");
-  const meta = [w.date + (w.dateGuess ? "（推定）" : ""), w.duration != null ? Math.round(w.duration * 10) / 10 + "秒" : "", w.ratio, w.style].filter(Boolean).map((m) => "<span>" + esc(m) + "</span>").join("");
-  return '<article class="card" data-path="' + esc(w.path) + '"><div class="thumb">' + (w.thumb ? '<img loading="lazy" alt="" src="' + url(w.thumb) + '">' : "画像なし") + '</div><div class="body">' +
-    '<div><span class="badge' + (w.statusKey === "MP4済み" ? " done" : "") + '">' + esc(w.statusKey) + "</span></div>" +
-    (w.statusDetail ? '<div class="desc">' + esc(w.statusDetail) + '</div>' : '') + '<div class="name">' + esc(w.path) + "/</div>" + (w.title ? '<div class="title">' + esc(w.title) + "</div>" : "") + (w.desc ? '<div class="desc" title="' + esc(w.desc) + '">' + esc(w.desc) + "</div>" : "") +
-    '<div class="meta">' + meta + '</div><div class="links">' + links + "</div></div></article>";
-}
-function show() {
-  const q = $("q").value.trim().toLowerCase().split(/\\s+/).filter(Boolean), mp4 = $("mp4").value, st = $("status").value, ra = $("ratio").value, yr = $("year").value;
-  const hit = D.works.filter((w) => (!mp4 || (mp4 === "yes") === Boolean(w.mp4)) && (!st || w.statusKey === st) && (!ra || w.ratio === ra) && (!yr || w.date.startsWith(yr)) &&
-    q.every((k) => [w.path, w.title, w.desc, w.status, w.statusDetail, w.style, w.use, w.user].join(" ").toLowerCase().includes(k)));
-  const byName = (a, b) => (a.title || a.name).localeCompare(b.title || b.name, "ja") || a.path.localeCompare(b.path);
-  const byDate = (a, b) => b.date.localeCompare(a.date) || a.path.localeCompare(b.path);
-  const sort = $("sort").value;
-  hit.sort(sort === "name" ? byName : sort === "status" ? (a, b) => statusOrder.indexOf(a.statusKey) - statusOrder.indexOf(b.statusKey) || byDate(a, b) : sort === "oldest" ? (a, b) => a.date.localeCompare(b.date) || a.path.localeCompare(b.path) : byDate);
-  $("grid").innerHTML = hit.map(card).join(""); $("empty").hidden = hit.length > 0; $("count").textContent = hit.length + " / " + D.works.length + "本";
-}
-for (const id of ["q", "mp4", "status", "ratio", "year", "sort"]) $(id).addEventListener("input", show);
-if (D.warnings.length) { $("warn").hidden = false; $("warnCount").textContent = D.warnings.length; $("warnList").innerHTML = D.warnings.map((w) => "<li>" + esc(w.replace(/\`/g, "")) + "</li>").join(""); }
-show();
-</script>
-</body>
-</html>
-`;
+// 一覧の画面（works_index.html）が読むデータ。画面のファイルは作品が増えても変わらない
+export function renderData(works, warnings, when) {
+  const data = { works: works.map(({ thumbSrc, ...w }) => w), warnings, when, statusKeys: STATUS_KEYS };
+  return `// tools/works_index.mjs が自動で作るデータ。手で直さない\nwindow.WORKS_INDEX = ${JSON.stringify(data).replace(/</g, "\\u003c")};\n`;
 }
 
 export async function buildIndex(base, { thumbs = true, now = new Date() } = {}) {
@@ -292,7 +203,10 @@ export async function buildIndex(base, { thumbs = true, now = new Date() } = {})
   const errors = await makeThumbs(base, works, { create: thumbs });
   const when = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   const all = [...warnings, ...errors];
-  writeFileSync(join(base, OUT_HTML), renderHtml(works, all, when));
+  // 画面はリポジトリに入っているものを使う。別の作業場所を指定されたときだけ写す
+  if (resolve(base) !== resolve(ROOT)) copyFileSync(join(ROOT, OUT_HTML), join(base, OUT_HTML));
+  mkdirSync(join(base, "works_index"), { recursive: true });
+  writeFileSync(join(base, OUT_DATA), renderData(works, all, when));
   writeFileSync(join(base, OUT_MD), renderMarkdown(works, all, when));
   return { works, warnings: all };
 }

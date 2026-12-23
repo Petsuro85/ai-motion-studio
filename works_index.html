@@ -1,0 +1,126 @@
+<!doctype html>
+<!-- 作品一覧の画面。作品のデータは works_index/data.js にあるので、作品が増えてもこのファイルは変わらない -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作品インデックス</title>
+<style>
+:root { --bg:#f6f4ef; --card:#fff; --ink:#24221f; --sub:#6b665e; --line:#e2ddd3; --accent:#2f6fde; --done:#2e7d4f; --wip:#b26a00; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif; }
+header { position:sticky; top:0; z-index:1; background:rgba(246,244,239,.95); border-bottom:1px solid var(--line); padding:12px 20px; }
+h1 { font-size:18px; margin:0 0 8px; }
+h1 small { font-weight:400; color:var(--sub); font-size:13px; margin-left:8px; }
+.bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.bar input, .bar select { font:inherit; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+.bar input { flex:1 1 220px; min-width:0; }
+#count { color:var(--sub); }
+main { padding:16px 20px 40px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+.thumb { position:relative; aspect-ratio:16/9; overflow:hidden; background:#ddd8cd; display:flex; align-items:center; justify-content:center; color:var(--sub); font-size:12px; }
+.thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#1d1c1a; display:block; }
+@media (max-width:520px) { header, main { padding-left:16px; padding-right:16px; } .bar select { flex:1 1 40%; } }
+.body { padding:10px 12px 12px; display:flex; flex-direction:column; gap:4px; flex:1; }
+.name { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; color:var(--sub); word-break:break-all; }
+.title { font-weight:700; }
+.desc { color:var(--sub); font-size:12.5px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.meta { display:flex; flex-wrap:wrap; gap:4px 8px; font-size:12px; color:var(--sub); }
+.badge { display:inline-block; padding:0 8px; border-radius:99px; font-size:12px; color:#fff; background:var(--wip); }
+.badge.done { background:var(--done); }
+.links { margin-top:auto; padding-top:6px; display:flex; gap:12px; font-size:13px; }
+.links a { color:var(--accent); text-decoration:none; }
+.links a:hover { text-decoration:underline; }
+details { margin-top:24px; color:var(--sub); }
+.empty { padding:40px 0; text-align:center; color:var(--sub); }
+.empty strong { font-size:18px; color:var(--ink); }
+.say { display:inline-block; margin:0; padding:10px 16px; background:var(--card); border:1px solid var(--line); border-radius:8px; color:var(--ink); }
+.share { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; padding-top:8px; font-size:13px; }
+.share button { font:inherit; padding:4px 12px; border:1px solid var(--accent); border-radius:6px; background:#fff; color:var(--accent); cursor:pointer; }
+.share button:hover { background:#eef3fd; }
+.share a { color:var(--accent); text-decoration:none; }
+.share a:hover { text-decoration:underline; }
+.share output { flex-basis:100%; color:var(--sub); font-size:12px; overflow-wrap:anywhere; }
+.share output:empty { display:none; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>作品インデックス<small id="when"></small></h1>
+  <div class="bar" id="bar">
+    <input id="q" aria-label="作品を検索" type="search" placeholder="検索（作品名・内容・スタイル・用途など）">
+    <select id="mp4" aria-label="MP4の有無"><option value="">MP4の有無：すべて</option><option value="yes">MP4あり</option><option value="no">MP4なし</option></select>
+    <select id="status" aria-label="制作状況"><option value="">すべての制作状況</option></select>
+    <select id="ratio" aria-label="画面比率"><option value="">すべての比率</option></select>
+    <select id="year" aria-label="作成年"><option value="">すべての年</option></select>
+    <select id="sort" aria-label="並び順"><option value="newest">作成日：新しい順</option><option value="oldest">作成日：古い順</option><option value="name">作品名順</option><option value="status">制作段階順</option></select>
+    <span id="count"></span>
+  </div>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>条件に合う作品がありません</div>
+  <div class="empty" id="start" hidden>
+    <strong>まだ作品がありません</strong>
+    <p>このフォルダを AI のアプリで開き、次の文を送ると作り始められます。</p>
+    <p class="say">AGENTS.md を読んでから始めてください。新しいモーショングラフィックを作りたいです。</p>
+    <p>作品があるのに出てこないときは、AI に「作品一覧を作り直して」と伝えてください。</p>
+  </div>
+  <details id="warn" hidden><summary>注意（<span id="warnCount"></span>件）</summary><ul id="warnList"></ul></details>
+</main>
+<!-- 作品のデータ。tools/works_index.mjs が作る。まだないときは、作品がない画面を出す -->
+<script src="works_index/data.js"></script>
+<script>
+const D = window.WORKS_INDEX || { works: [], warnings: [], statusKeys: [], when: "" }, $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const url = (p) => p.split("/").map(encodeURIComponent).join("/");
+// file:// の URL を、Windows は C:\…（共有フォルダは \\サーバー\…）、Mac は /Users/… の形にする。場所は開くたびに今の置き場所から求める
+function filePath(href) {
+  const u = new URL(href), p = decodeURIComponent(u.pathname);
+  if (/^\/[A-Za-z]:\//.test(p)) return p.slice(1).replace(/\//g, "\\");
+  return u.host ? "\\\\" + u.host + p.replace(/\//g, "\\") : p;
+}
+const mac = /Mac/.test(navigator.platform);
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const area = document.createElement("textarea"); area.value = text; document.body.append(area); area.select();
+  try { return document.execCommand("copy"); } catch { return false; } finally { area.remove(); }
+}
+$("bar").hidden = !D.works.length;
+$("when").textContent = D.when ? "更新 " + D.when + "・" + D.works.length + "本" : "";
+const fill = (id, values) => { for (const v of [...new Set(values.filter(Boolean))].sort()) $(id).insertAdjacentHTML("beforeend", "<option>" + esc(v) + "</option>"); };
+const statusOrder = D.statusKeys;
+for (const v of statusOrder.filter((v) => D.works.some((w) => w.statusKey === v))) $("status").insertAdjacentHTML("beforeend", "<option>" + esc(v) + "</option>");
+fill("ratio", D.works.map((w) => w.ratio)); fill("year", D.works.map((w) => w.date.slice(0, 4)).reverse());
+function card(w) {
+  const links = [w.html && '<a href="' + url(w.path) + '/index.html">作品を開く</a>', w.mp4 && '<a href="' + url(w.path) + "/export/" + url(w.mp4) + '">MP4' + (w.mp4Count > 1 ? "（他" + (w.mp4Count - 1) + "本）" : "") + "</a>", w.readme && '<a href="' + url(w.path) + '/README.md">README</a>'].filter(Boolean).join("");
+  const meta = [w.date + (w.dateGuess ? "（推定）" : ""), w.duration != null ? Math.round(w.duration * 10) / 10 + "秒" : "", w.ratio, w.style].filter(Boolean).map((m) => "<span>" + esc(m) + "</span>").join("");
+  return '<article class="card" data-path="' + esc(w.path) + '"><div class="thumb">' + (w.thumb ? '<img loading="lazy" alt="" src="' + url(w.thumb) + '">' : "画像なし") + '</div><div class="body">' +
+    '<div><span class="badge' + (w.statusKey === "MP4済み" ? " done" : "") + '">' + esc(w.statusKey) + "</span></div>" +
+    (w.statusDetail ? '<div class="desc">' + esc(w.statusDetail) + '</div>' : '') + '<div class="name">' + esc(w.path) + "/</div>" + (w.title ? '<div class="title">' + esc(w.title) + "</div>" : "") + (w.desc ? '<div class="desc" title="' + esc(w.desc) + '">' + esc(w.desc) + "</div>" : "") +
+    '<div class="meta">' + meta + '</div><div class="links">' + links + "</div>" + (w.mp4 ? '<div class="share"><button type="button" data-copy="' + esc(url(w.path) + "/export/" + url(w.mp4)) + '">MP4の場所をコピー</button><a href="' + url(w.path) + '/export/" target="_blank" rel="noopener">保存先を開く</a><output></output></div>' : "") + "</div></article>";
+}
+function show() {
+  const q = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean), mp4 = $("mp4").value, st = $("status").value, ra = $("ratio").value, yr = $("year").value;
+  const hit = D.works.filter((w) => (!mp4 || (mp4 === "yes") === Boolean(w.mp4)) && (!st || w.statusKey === st) && (!ra || w.ratio === ra) && (!yr || w.date.startsWith(yr)) &&
+    q.every((k) => [w.path, w.title, w.desc, w.status, w.statusDetail, w.style, w.use, w.user].join(" ").toLowerCase().includes(k)));
+  const byName = (a, b) => (a.title || a.name).localeCompare(b.title || b.name, "ja") || a.path.localeCompare(b.path);
+  const byDate = (a, b) => b.date.localeCompare(a.date) || a.path.localeCompare(b.path);
+  const sort = $("sort").value;
+  hit.sort(sort === "name" ? byName : sort === "status" ? (a, b) => statusOrder.indexOf(a.statusKey) - statusOrder.indexOf(b.statusKey) || byDate(a, b) : sort === "oldest" ? (a, b) => a.date.localeCompare(b.date) || a.path.localeCompare(b.path) : byDate);
+  $("grid").innerHTML = hit.map(card).join(""); $("empty").hidden = hit.length > 0 || !D.works.length; $("start").hidden = D.works.length > 0; $("count").textContent = hit.length + " / " + D.works.length + "本";
+}
+$("grid").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  const p = filePath(new URL(b.dataset.copy, location.href)), ok = await copyText(p);
+  b.parentElement.querySelector("output").textContent = !ok ? "コピーできませんでした。この場所を選んでコピーしてください：" + p
+    : mac ? "コピーしました。添付の画面で Shift + Command + G を押し、貼り付けてください。" : "コピーしました。添付の画面の「ファイル名」に貼り付けてください。";
+});
+for (const id of ["q", "mp4", "status", "ratio", "year", "sort"]) $(id).addEventListener("input", show);
+if (D.warnings.length) { $("warn").hidden = false; $("warnCount").textContent = D.warnings.length; $("warnList").innerHTML = D.warnings.map((w) => "<li>" + esc(w.replace(/`/g, "")) + "</li>").join(""); }
+show();
+</script>
+</body>
+</html>
